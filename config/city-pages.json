@@ -33,7 +33,7 @@
     {"slug": "san-diego", "page": "San-Diego.html", "region_id": 54296, "name": "San Diego", "county": "San Diego County"},
     {"slug": "san-francisco", "page": "San-Francisco.html", "region_id": 20330, "name": "San Francisco", "county": "San Francisco County"},
     {"slug": "san-jose", "page": "San-Jose.html", "region_id": 33839, "name": "San Jose", "county": "Santa Clara County"},
-    {"slug": "san-luis-obispo", "page": "San-Luis-Obispo.html", "region_id": 6923, "name": "San Luis Obispo", "county": "San Luis Obispo County"},
+    {"slug": "san-luis-obispo", "page": "San-Luis-Obispo.html", "region_id": 6923, "name": "San Luis Obispo", "county": "San Luis Obispo County", "retain_missing_metrics": ["median_sale_price"]},
     {"slug": "san-mateo", "page": "San-Mateo.html", "region_id": 13699, "name": "San Mateo", "county": "San Mateo County"},
     {"slug": "san-ramon", "page": "San-Ramon.html", "region_id": 20337, "name": "San Ramon", "county": "Contra Costa County"},
     {"slug": "santa-ana", "page": "Santa-Ana.html", "region_id": 47568, "name": "Santa Ana", "county": "Orange County"},

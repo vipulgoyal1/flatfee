@@ -57,9 +57,17 @@ METRIC_FIELDS = tuple(
 NUMERIC_FIELDS = ("typical_price",) + METRIC_FIELDS
 DEFAULT_TOP_CITY_MAX_SIZE_RANK = 132
 
-# Approved display-name compatibility already used by the city-page updater.
+# Approved source-name compatibility; displayed labels remain unchanged.
 NEIGHBORHOOD_SOURCE_NAME_OVERRIDES = {
     ("Washington", "CA", "Sunnyvale"): "Washington Park",
+    ("Algeirs Point", "LA", "New Orleans"): "Algiers Point",
+    ("Propect-Southland Park", "FL", "West Palm Beach"): "Prospect-Southland Park",
+}
+
+# Verified against both source releases and approved December 10, 2026.
+NEIGHBORHOOD_VERIFIED_SOURCE_IDS = {
+    ("Algeirs Point", "LA", "New Orleans"): 272745,
+    ("Propect-Southland Park", "FL", "West Palm Beach"): 269193,
 }
 
 
@@ -252,6 +260,9 @@ def update_neighborhood_asset(
             if len(candidates) > 1:
                 source = choose_duplicate_candidate(record, candidates)
                 duplicate_matches += 1
+            expected_id = NEIGHBORHOOD_VERIFIED_SOURCE_IDS.get((display_name, state, city))
+            if expected_id is not None and parse_integer(source.get("RegionID")) != expected_id:
+                raise RankingUpdateError(f"Source identity changed for {display_name!r} in {group}")
             matched += 1
             record["sizeRank"] = parse_integer(source.get("SizeRank"))
             apply_numeric_record(record, source, dates, latest_date)

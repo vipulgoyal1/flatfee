@@ -28,6 +28,8 @@ from update_ranking_pages import (  # noqa: E402
     load_js_asset,
     neighborhood_signature,
     parse_regional_rows,
+    update_neighborhood_asset,
+    RankingUpdateError,
 )
 
 
@@ -92,6 +94,28 @@ class RankingPageUpdateTests(unittest.TestCase):
         self.assertIn(MANIFEST_PATH, self.outputs)
         label = datetime.strptime(expected, "%Y-%m-%d").strftime("%b %d, %Y")
         self.assertIn(f"Data updated through {label}.", self.outputs[HUB_PAGE])
+
+    def test_approved_source_spelling_changes_preserve_displayed_labels(self) -> None:
+        cases = [
+            ("Algeirs Point", "Algiers Point", "New Orleans", "LA", 272745),
+            ("Propect-Southland Park", "Prospect-Southland Park", "West Palm Beach", "FL", 269193),
+        ]
+        dates = ["2025-10-31", "2026-10-31"]
+        for displayed, source_name, city, state, region_id in cases:
+            with self.subTest(neighborhood=displayed):
+                group = f"{city}, {state}"
+                original = {group: [{"city": displayed, "sizeRank": 100, "typical_price": 90}]}
+                row = {"RegionID": str(region_id), "RegionName": source_name,
+                       "State": state, "City": city, "SizeRank": "100",
+                       "2025-10-31": "100", "2026-10-31": "110"}
+                updated, report = update_neighborhood_asset(original, [row], dates, dates[-1])
+                self.assertEqual(updated[group][0]["city"], displayed)
+                self.assertEqual(updated[group][0]["typical_price"], 110)
+                self.assertEqual(updated[group][0]["total_return_1y"], 10)
+                self.assertEqual(report["compatibility_matches"], 1)
+                self.assertEqual(original[group][0]["typical_price"], 90)
+                with self.assertRaises(RankingUpdateError):
+                    update_neighborhood_asset(original, [{**row, "RegionID": "123"}], dates, dates[-1])
 
 
 if __name__ == "__main__":
