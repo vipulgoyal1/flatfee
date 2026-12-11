@@ -1,0 +1,577 @@
+/* California home appreciation map (Flat Fee Realtor).
+   Values come from assets/data/us_metro_city_data.js (the same file the US city ranking uses, so the
+   monthly data refresh flows through). Boundaries come from assets/data/ca_city_shapes.js.
+   The map itself is Google Maps; this script only draws the city colors on top of it. */
+(function () {
+  'use strict';
+
+  var DATA_URL = 'assets/data/us_metro_city_data.js';
+  var SHAPES_URL = 'assets/data/ca_city_shapes.js';
+
+  var PERIODS = [
+    { k: '1y', s: '1 yr', l: '1 year', a: '1-year' },
+    { k: '3y', s: '3 yr', l: '3 years', a: '3-year' },
+    { k: '5y', s: '5 yr', l: '5 years', a: '5-year' },
+    { k: '10y', s: '10 yr', l: '10 years', a: '10-year' },
+    { k: '20y', s: '20 yr', l: '20 years', a: '20-year' },
+    { k: '25y', s: '25 yr', l: '25 years', a: '25-year' }
+  ];
+  // Falling values use amber, rising values teal; both ramps go light to dark.
+  var DIV = ['#854a00', '#ca791d', '#f0b27d', '#85cec2', '#399f91', '#016359'];
+  var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
+  var FILL_OPACITY = 0.68;
+
+  // [name, west, south, east, north]
+  var REGIONS = [
+    ['Bay Area', -123.05, 36.95, -121.55, 38.55],
+    ['Sacramento area', -121.95, 38.2, -120.85, 39.0],
+    ['Central Valley', -121.6, 35.0, -118.6, 38.1],
+    ['Central Coast', -122.2, 34.3, -119.4, 37.1],
+    ['Los Angeles', -118.95, 33.65, -117.65, 34.4],
+    ['Orange County', -118.15, 33.4, -117.4, 33.95],
+    ['Inland Empire', -117.8, 33.4, -116.2, 34.3],
+    ['San Diego', -117.45, 32.5, -116.7, 33.35],
+    ['All of California', -124.5, 32.5, -114.1, 42.05]
+  ];
+
+  // City pages on this site (file names without .html). Add a name here when a new city page goes live.
+  var CITY_PAGES = ['Anaheim', 'Bakersfield', 'Berkeley', 'Chula-Vista', 'Concord', 'Cupertino', 'Dublin', 'Elk-Grove', 'Fremont', 'Fresno',
+    'Glendale', 'Hayward', 'Huntington-Beach', 'Irvine', 'Livermore', 'Long-Beach', 'Los-Angeles', 'Los-Gatos', 'Milpitas', 'Modesto',
+    'Oakland', 'Palo-Alto', 'Pasadena', 'Pleasanton', 'Riverside', 'Roseville', 'Sacramento', 'Salinas', 'San-Diego', 'San-Francisco',
+    'San-Jose', 'San-Luis-Obispo', 'San-Mateo', 'San-Ramon', 'Santa-Ana', 'Santa-Barbara', 'Santa-Clara', 'Santa-Clarita', 'Santa-Cruz',
+    'Santa-Rosa', 'Stockton', 'Sunnyvale', 'Ventura'];
+
+  // Quieter base map so the city colors stay readable.
+  var MAP_STYLE = [
+    { stylers: [{ saturation: -55 }] },
+    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+    { featureType: 'road', elementType: 'labels.icon', stylers: [{ lightness: 20 }] },
+    { featureType: 'administrative.neighborhood', stylers: [{ visibility: 'off' }] }
+  ];
+
+  var S = {
+    pi: 3, scale: 'view', sel: null, all: false,
+    rows: [], byKey: {}, mapped: [], shapes: {}, state: [],
+    view: [], viewIsState: true, cur: null, ordView: [], rankView: {},
+    sig: '', map: null, mapReady: false, dataReady: false, featuresAdded: false, mapFailed: false, legendInMap: false, pendingCity: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function pct(v) {
+    if (v == null) return '–';
+    var a = Math.abs(v).toFixed(1);
+    if (Number(a) === 0) return '0.0%';
+    return (v < 0 ? '−' : '+') + a + '%';
+  }
+  function usd(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
+  function shortUsd(v) { return v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : '$' + Math.round(v / 1e3) + 'K'; }
+  // Same formula as the calculator on the home page: 2.5% commission less the flat fee.
+  function cashback(price) {
+    var fee = price <= 1e6 ? 6895 : Math.min(7895, 6895 + Math.ceil((price - 1e6) / 1e5) * 100);
+    return Math.round(price * 0.025 - fee);
+  }
+  function quant(sorted, p) {
+    var k = (sorted.length - 1) * p, f = Math.floor(k);
+    return sorted[f] + (sorted[Math.min(f + 1, sorted.length - 1)] - sorted[f]) * (k - f);
+  }
+
+  /* ---------- color classes ---------- */
+  function classify(vals, diverging) {
+    var s = vals.slice().sort(function (a, b) { return a - b; });
+    var breaks, colors, ticks, i;
+    if (diverging) {
+      var abs = s.map(Math.abs).sort(function (a, b) { return a - b; });
+      var p85 = quant(abs, 0.85), steps = [3, 6, 12, 18, 24, 30, 36, 48, 60, 90, 120], x2 = steps[0];
+      for (i = 0; i < steps.length; i++) if (Math.abs(steps[i] - p85) < Math.abs(x2 - p85)) x2 = steps[i];
+      breaks = [-x2, -x2 / 2, 0, x2 / 2, x2];
+      colors = DIV;
+      ticks = breaks.map(function (b) { return (b > 0 ? '+' : b < 0 ? '−' : '') + Math.abs(b) + '%'; });
+    } else {
+      var range = s[s.length - 1] - s[0];
+      var u = range >= 150 ? 10 : range >= 60 ? 5 : range >= 25 ? 2 : 1;
+      breaks = [1, 2, 3, 4, 5].map(function (n) { return Math.round(quant(s, n / 6) / u) * u; });
+      for (i = 1; i < breaks.length; i++) if (breaks[i] <= breaks[i - 1]) breaks[i] = breaks[i - 1] + u;
+      colors = SEQ;
+      ticks = breaks.map(function (b) { return (b < 0 ? '−' : '') + Math.abs(b) + '%'; });
+    }
+    return { breaks: breaks, colors: colors, ticks: ticks };
+  }
+  function colorOf(v) {
+    if (v == null || !S.cur) return null;
+    var b = S.cur.cls.breaks, n = 0;
+    for (var i = 0; i < b.length; i++) if (v >= b[i]) n++;
+    return S.cur.cls.colors[n];
+  }
+
+  /* ---------- data ---------- */
+  function loadScript(src, done) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = function () { done(null); };
+    s.onerror = function () { done(new Error('could not load ' + src)); };
+    document.head.appendChild(s);
+  }
+  function buildRows() {
+    var D = window.US_METRO_CITY_DATA || {}, SH = window.CA_CITY_SHAPES || { features: [] };
+    var P = SH.precision || 1e5, rows = [];
+    SH.features.forEach(function (f) { S.shapes[f[0]] = f; });
+    Object.keys(D).forEach(function (metro) {
+      (D[metro] || []).forEach(function (r) {
+        if (!r || r.state !== 'CA') return;
+        var key = r.city + '|' + r.county;
+        var row = {
+          key: key, city: r.city, county: String(r.county || '').replace(/ County$/, ''), size: r.sizeRank || 1e9,
+          price: typeof r.typical_price === 'number' ? r.typical_price : 0,
+          r: PERIODS.map(function (p) { var v = r['total_return_' + p.k]; return typeof v === 'number' && isFinite(v) ? v : null; }),
+          c: PERIODS.map(function (p) { var v = r['cagr_' + p.k]; return typeof v === 'number' && isFinite(v) ? v : null; }),
+          bb: null, page: ''
+        };
+        var sh = S.shapes[key];
+        if (sh) {
+          row.bb = [sh[1][0] / P, sh[1][1] / P, sh[1][2] / P, sh[1][3] / P];
+          row.cx = (row.bb[0] + row.bb[2]) / 2; row.cy = (row.bb[1] + row.bb[3]) / 2;
+        }
+        rows.push(row);
+      });
+    });
+    rows.sort(function (a, b) { return a.size - b.size || (a.key < b.key ? -1 : 1); });
+    rows.forEach(function (r) { S.byKey[r.key] = r; });
+    CITY_PAGES.forEach(function (slug) {
+      var name = slug.replace(/-/g, ' ');
+      for (var i = 0; i < rows.length; i++) if (rows[i].city === name) { rows[i].page = slug + '.html'; break; }
+    });
+    S.rows = rows;
+    S.mapped = rows.filter(function (r) { return !!r.bb; });
+    S.state = PERIODS.map(function (p, pi) {
+      var withVal = rows.filter(function (r) { return r.r[pi] != null; });
+      var vals = withVal.map(function (r) { return r.r[pi]; });
+      var neg = vals.filter(function (v) { return v < 0; }).length;
+      var div = vals.length > 0 && neg / vals.length >= 0.05;
+      var ord = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
+      var rank = {};
+      ord.forEach(function (r, i) { rank[r.key] = i + 1; });
+      return { n: vals.length, div: div, cls: vals.length ? classify(vals, div) : { breaks: [0, 0, 0, 0, 0], colors: SEQ, ticks: ['', '', '', '', ''] }, rank: rank };
+    });
+  }
+
+  /* ---------- what is in view, and the scale that goes with it ---------- */
+  function computeView() {
+    var b = S.mapReady && S.map && S.map.getBounds ? S.map.getBounds() : null;
+    if (!b) { S.view = S.rows.slice(); S.viewIsState = true; }
+    else {
+      var ne = b.getNorthEast(), sw = b.getSouthWest();
+      var n = ne.lat(), e = ne.lng(), s = sw.lat(), w = sw.lng();
+      S.view = S.mapped.filter(function (r) { return r.cx >= w && r.cx <= e && r.cy >= s && r.cy <= n; });
+      S.viewIsState = false;
+    }
+    var pi = S.pi, st = S.state[pi];
+    var withVal = S.view.filter(function (r) { return r.r[pi] != null; });
+    S.ordView = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
+    S.rankView = {};
+    S.ordView.forEach(function (r, i) { S.rankView[r.key] = i + 1; });
+    if (S.scale === 'view' && !S.viewIsState && withVal.length >= 12) {
+      S.cur = { cls: classify(withVal.map(function (r) { return r.r[pi]; }), st.div), local: true, n: withVal.length };
+    } else {
+      S.cur = { cls: st.cls, local: false, n: st.n };
+    }
+  }
+
+  /* ---------- map ---------- */
+  function styleFn(feature) {
+    var r = S.byKey[feature.getId()], v = r ? r.r[S.pi] : null, c = colorOf(v);
+    if (!c) return { fillOpacity: 0, strokeColor: '#7d7d7d', strokeWeight: 0.6, strokeOpacity: 0.7, zIndex: 1 };
+    return { fillColor: c, fillOpacity: FILL_OPACITY, strokeColor: '#ffffff', strokeWeight: 0.8, strokeOpacity: 0.95, zIndex: 1 };
+  }
+  function markSelected() {
+    if (!S.featuresAdded) return;
+    S.map.data.revertStyle();
+    if (S.sel) {
+      var f = S.map.data.getFeatureById(S.sel);
+      if (f) S.map.data.overrideStyle(f, { strokeColor: '#1b1b1b', strokeWeight: 3, strokeOpacity: 1, zIndex: 4 });
+    }
+  }
+  function decode(sh, P) {
+    return sh[2].map(function (poly) {
+      return poly.map(function (ring) {
+        var x = 0, y = 0, out = [];
+        for (var i = 0; i < ring.length; i += 2) { x += ring[i]; y += ring[i + 1]; out.push([x / P, y / P]); }
+        out.push(out[0]);
+        return out;
+      });
+    });
+  }
+  function addFeatures() {
+    if (S.featuresAdded || !S.mapReady || !S.dataReady) return;
+    var P = (window.CA_CITY_SHAPES && window.CA_CITY_SHAPES.precision) || 1e5;
+    var fc = { type: 'FeatureCollection', features: S.mapped.map(function (r) {
+      return { type: 'Feature', id: r.key, properties: {}, geometry: { type: 'MultiPolygon', coordinates: decode(S.shapes[r.key], P) } };
+    }) };
+    computeView();
+    S.sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0];
+    S.map.data.setStyle(styleFn);
+    S.map.data.addGeoJson(fc);
+    S.featuresAdded = true;
+    var data = S.map.data;
+    data.addListener('mouseover', function (e) {
+      var key = e.feature.getId();
+      if (key !== S.sel) data.overrideStyle(e.feature, { strokeColor: '#1b1b1b', strokeWeight: 2, strokeOpacity: 1, zIndex: 3 });
+      showTip(S.byKey[key], e);
+    });
+    data.addListener('mousemove', function (e) { showTip(S.byKey[e.feature.getId()], e); });
+    data.addListener('mouseout', function (e) {
+      if (e.feature.getId() !== S.sel) data.revertStyle(e.feature);
+      hideTip();
+    });
+    data.addListener('click', function (e) {
+      var key = e.feature.getId();
+      select(key === S.sel ? null : key, false);
+      if (S.sel) showTip(S.byKey[key], e);
+    });
+    if (S.pendingCity) { var want = S.pendingCity; S.pendingCity = null; findAndGo(want); }
+  }
+  function createMap() {
+    if (S.map || !window.google || !google.maps || !google.maps.Map) return;
+    var g = google.maps, box = $('ffr-map');
+    try {
+      S.map = new g.Map(box, {
+        center: { lat: 37.77, lng: -122.2 }, zoom: window.innerWidth < 700 ? 8 : 9, minZoom: 5, maxZoom: 15,
+        mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false,
+        restriction: { latLngBounds: { north: 43.6, south: 30.9, west: -128.5, east: -110.5 }, strictBounds: false },
+        styles: MAP_STYLE
+      });
+    } catch (err) { if (window.console && console.error) console.error('Appreciation map could not start:', err); S.map = null; mapsFailed('error'); return; }
+    S.mapReady = true; S.mapFailed = false;
+    setMsg('');
+    var legend = $('ffr-legend');
+    if (legend && g.ControlPosition && S.map.controls && window.innerWidth >= 700) {
+      legend.classList.add('ffr-legend-in');
+      S.map.controls[g.ControlPosition.LEFT_BOTTOM].push(legend);
+      S.legendInMap = true;
+    }
+    S.map.addListener('idle', function () { hideTip(); refresh(true); });
+    S.map.addListener('click', function () { hideTip(); });
+    addFeatures();
+    refresh(false);
+  }
+  function mapsReady() {
+    var g = window.google && google.maps;
+    if (!g) return;
+    if (g.importLibrary) {
+      Promise.all([g.importLibrary('maps'), g.importLibrary('core')]).then(createMap, createMap);
+    } else createMap();
+  }
+  function mapsFailed(why) {
+    if (S.mapReady && why !== 'auth') return;
+    S.mapFailed = true;
+    setMsg(why === 'auth'
+      ? 'Google Maps did not accept the map key for this web address, so the map cannot be shown here. The rankings below still work.'
+      : 'The map could not be loaded. The rankings below cover all of California.');
+    if (why === 'auth') S.mapReady = false;
+    refresh(false);
+    if (S.pendingCity && S.dataReady) { var w = S.pendingCity; S.pendingCity = null; findAndGo(w); }
+  }
+  function setMsg(text) {
+    var m = $('ffr-mapmsg');
+    if (!m) return;
+    m.textContent = text;
+    m.hidden = !text;
+  }
+
+  /* ---------- tooltip ---------- */
+  function showTip(r, e) {
+    var tip = $('ffr-tip'), wrap = $('ffr-mapwrap');
+    if (!r || !tip || !wrap) return;
+    var d = e && e.domEvent, pi = S.pi, v = r.r[pi], st = S.state[pi];
+    clear(tip);
+    tip.appendChild(el('div', 'ffr-tip-name', r.city));
+    tip.appendChild(el('div', 'ffr-tip-val', v == null ? 'No data' : pct(v)));
+    tip.appendChild(el('div', 'ffr-tip-sub', v == null ? 'for ' + PERIODS[pi].l : 'over ' + PERIODS[pi].l + (pi === 0 || r.c[pi] == null ? '' : ', ' + pct(r.c[pi]) + ' a year')));
+    if (v != null) tip.appendChild(el('div', 'ffr-tip-sub', 'Rank ' + st.rank[r.key] + ' of ' + st.n + ' in California' + (r.price ? ' · ' + shortUsd(r.price) : '')));
+    tip.hidden = false;
+    var b = wrap.getBoundingClientRect(), x = b.width / 2, y = 60;
+    if (d && typeof d.clientX === 'number') { x = d.clientX - b.left; y = d.clientY - b.top; }
+    else if (d && d.changedTouches && d.changedTouches[0]) { x = d.changedTouches[0].clientX - b.left; y = d.changedTouches[0].clientY - b.top; }
+    var tw = tip.offsetWidth || 200, th = tip.offsetHeight || 96;
+    var left = x + 14, top = y + 16;
+    if (left + tw > b.width - 6) left = x - tw - 14;
+    if (top + th > b.height - 6) top = y - th - 12;
+    tip.style.left = Math.max(6, left) + 'px';
+    tip.style.top = Math.max(6, top) + 'px';
+  }
+  function hideTip() { var tip = $('ffr-tip'); if (tip) tip.hidden = true; }
+
+  /* ---------- actions ---------- */
+  function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; refresh(false); }
+  function setScale(mode) { if (mode === S.scale) return; S.scale = mode; refresh(false); }
+  function select(key, move) {
+    S.sel = key && S.byKey[key] ? key : null;
+    if (S.sel && move && S.mapReady && S.byKey[S.sel].bb) {
+      var bb = S.byKey[S.sel].bb, padX = Math.max(0.06, (bb[2] - bb[0]) * 0.9), padY = Math.max(0.05, (bb[3] - bb[1]) * 0.9);
+      S.map.fitBounds({ west: bb[0] - padX, south: bb[1] - padY, east: bb[2] + padX, north: bb[3] + padY });
+    }
+    markSelected();
+    renderCard(); renderLists(); renderTable();
+  }
+  function findAndGo(text) {
+    var q = String(text || '').trim().toLowerCase();
+    if (!q) return false;
+    var name = q.split(',')[0].trim(), county = (q.split(',')[1] || '').replace(/county/, '').trim();
+    var hit = null, i, r;
+    for (i = 0; i < S.rows.length && !hit; i++) { r = S.rows[i]; if (r.city.toLowerCase() === name && (!county || r.county.toLowerCase() === county)) hit = r; }
+    for (i = 0; i < S.rows.length && !hit; i++) { r = S.rows[i]; if (r.city.toLowerCase().indexOf(name) === 0) hit = r; }
+    var note = $('ffr-search-note');
+    if (!hit) { if (note) note.textContent = 'No California city by that name in the data.'; return false; }
+    if (note) note.textContent = hit.bb ? '' : hit.city + ' is in the data but has no boundary to draw, so it is shown in the panel only.';
+    select(hit.key, true);
+    return true;
+  }
+  function goRegion(i) {
+    var r = REGIONS[i];
+    if (r && S.mapReady) S.map.fitBounds({ west: r[1], south: r[2], east: r[3], north: r[4] });
+  }
+
+  /* ---------- rendering ---------- */
+  function refresh(fromIdle) {
+    if (!S.dataReady) return;
+    computeView();
+    var sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0];
+    if (S.featuresAdded && sig !== S.sig) { S.sig = sig; S.map.data.setStyle(styleFn); }
+    if (S.featuresAdded && !fromIdle) markSelected();
+    renderButtons(); renderLegend(); renderCard(); renderLists(); renderTable();
+  }
+  function renderButtons() {
+    var box = $('ffr-periods');
+    if (!box) return;
+    if (!box.firstChild) {
+      PERIODS.forEach(function (p, i) {
+        var b = el('button', 'ffr-pbtn', p.s);
+        b.type = 'button';
+        b.addEventListener('click', function () { setPeriod(i); });
+        box.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(box.children, function (b, i) {
+      b.classList.toggle('is-on', i === S.pi);
+      b.setAttribute('aria-pressed', i === S.pi ? 'true' : 'false');
+    });
+  }
+  function renderLegend() {
+    var box = $('ffr-legend');
+    if (!box || !S.cur) return;
+    clear(box);
+    box.appendChild(el('div', 'ffr-lg-title', 'Change in typical home value, ' + PERIODS[S.pi].l));
+    var sw = el('div', 'ffr-lg-sw');
+    S.cur.cls.colors.forEach(function (c) { var d = el('div'); d.style.background = c; sw.appendChild(d); });
+    box.appendChild(sw);
+    var tk = el('div', 'ffr-lg-tk');
+    S.cur.cls.ticks.forEach(function (t) { var d = el('div'); d.appendChild(el('span', null, t)); tk.appendChild(d); });
+    tk.appendChild(el('div'));
+    box.appendChild(tk);
+    box.appendChild(el('div', 'ffr-lg-note', S.cur.local ? 'Colors compare the ' + S.cur.n + ' cities in view.' : 'Colors compare all ' + S.cur.n + ' California cities.'));
+    if (S.mapReady) {
+      var row = el('div', 'ffr-lg-mode');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', 'What the colors compare');
+      [['view', 'This view'], ['state', 'All of California']].forEach(function (m) {
+        var b = el('button', 'ffr-lg-btn' + (S.scale === m[0] ? ' is-on' : ''), m[1]);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', S.scale === m[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { setScale(m[0]); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+  }
+  function renderCard() {
+    var box = $('ffr-card');
+    if (!box) return;
+    clear(box);
+    var pi = S.pi, p = PERIODS[pi], st = S.state[pi];
+    var r = S.sel ? S.byKey[S.sel] : S.ordView[0];
+    if (!r) {
+      box.appendChild(el('div', 'ffr-kicker', 'Nothing in view'));
+      box.appendChild(el('p', 'ffr-card-empty', 'No cities with ' + p.a + ' data in this part of the map. Zoom out, or jump to a region above.'));
+      return;
+    }
+    var v = r.r[pi];
+    box.appendChild(el('div', 'ffr-kicker', S.sel ? 'Selected city' : (S.viewIsState ? 'Fastest in California over ' : 'Fastest in view over ') + p.l));
+    box.appendChild(el('h2', 'ffr-card-name', r.city));
+    box.appendChild(el('div', 'ffr-card-county', r.county + ' County' + (r.price ? ' · typical home value ' + usd(r.price) : '')));
+    var big = el('div', 'ffr-card-big');
+    big.appendChild(el('div', 'ffr-card-val', v == null ? 'No data' : pct(v)));
+    big.appendChild(el('div', 'ffr-card-sub', v == null ? 'for ' + p.l : 'over ' + p.l + (pi === 0 || r.c[pi] == null ? '' : ', ' + pct(r.c[pi]) + ' a year')));
+    box.appendChild(big);
+    var rankLine = v == null ? 'Zillow has no ' + p.a + ' history for this city.' : 'Rank ' + st.rank[r.key] + ' of ' + st.n + ' in California';
+    if (v != null && !S.viewIsState && S.rankView[r.key]) rankLine += ' · ' + S.rankView[r.key] + ' of ' + S.ordView.length + ' in view';
+    box.appendChild(el('div', 'ffr-card-rank', rankLine));
+    var grid = el('div', 'ffr-card-grid');
+    PERIODS.forEach(function (q, j) {
+      var t = el('button', 'ffr-tile' + (j === pi ? ' is-on' : ''));
+      t.type = 'button';
+      t.setAttribute('aria-label', q.l + ': ' + pct(r.r[j]) + '. Show this period on the map.');
+      t.appendChild(el('span', 'ffr-tile-l', q.s));
+      t.appendChild(el('span', 'ffr-tile-v', pct(r.r[j])));
+      t.addEventListener('click', function () { setPeriod(j); });
+      grid.appendChild(t);
+    });
+    box.appendChild(grid);
+    var cash = r.price ? cashback(r.price) : 0;
+    var line = el('p', 'ffr-card-cash');
+    if (cash >= 2000) {
+      line.appendChild(document.createTextNode('Estimated buyer cashback on a typical ' + r.city + ' home: about '));
+      line.appendChild(el('strong', null, usd(cash)));
+      line.appendChild(document.createTextNode('. That is the 2.5% seller-paid commission less our flat fee.'));
+    } else {
+      line.appendChild(document.createTextNode('Buying in ' + r.city + '? We represent buyers for a flat fee and rebate the rest of the commission.'));
+    }
+    box.appendChild(line);
+    var acts = el('div', 'ffr-card-actions');
+    var a1 = el('a', 'ffr-btn ffr-btn-solid', 'See how cashback works'); a1.href = 'process.html'; acts.appendChild(a1);
+    if (r.page) { var a2 = el('a', 'ffr-btn ffr-btn-line', 'Open the ' + r.city + ' page'); a2.href = r.page; acts.appendChild(a2); }
+    box.appendChild(acts);
+  }
+  function listInto(box, title, items, maxAbs) {
+    var wrap = el('div');
+    wrap.appendChild(el('h3', 'ffr-list-title', title));
+    var ul = el('div', 'ffr-list');
+    items.forEach(function (r) {
+      var v = r.r[S.pi];
+      var b = el('button', 'ffr-list-row' + (r.key === S.sel ? ' is-on' : ''));
+      b.type = 'button';
+      b.appendChild(el('span', 'ffr-list-rank', String(S.rankView[r.key])));
+      var mid = el('span', 'ffr-list-mid');
+      mid.appendChild(el('span', 'ffr-list-name', r.city));
+      var bar = el('span', 'ffr-list-bar');
+      bar.style.width = Math.max(2, Math.round(Math.abs(v) / (maxAbs || 1) * 100)) + '%';
+      bar.style.background = colorOf(v) || '#cccccc';
+      mid.appendChild(bar);
+      b.appendChild(mid);
+      b.appendChild(el('span', 'ffr-list-val', pct(v)));
+      b.addEventListener('click', function () { select(r.key === S.sel ? null : r.key, false); });
+      ul.appendChild(b);
+    });
+    wrap.appendChild(ul);
+    box.appendChild(wrap);
+  }
+  function renderLists() {
+    var box = $('ffr-lists');
+    if (!box) return;
+    clear(box);
+    var ord = S.ordView, p = PERIODS[S.pi];
+    if (ord.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    var maxAbs = 0;
+    ord.forEach(function (r) { var a = Math.abs(r.r[S.pi]); if (a > maxAbs) maxAbs = a; });
+    var n = Math.min(5, Math.floor(ord.length / 2));
+    listInto(box, 'Fastest, ' + p.l, ord.slice(0, n), maxAbs);
+    listInto(box, 'Slowest, ' + p.l, ord.slice(-n), maxAbs);
+  }
+  function renderTable() {
+    var head = $('ffr-table-head'), body = $('ffr-table-body'), sub = $('ffr-table-sub'), more = $('ffr-table-more'), title = $('ffr-table-title');
+    if (!head || !body) return;
+    var pi = S.pi, p = PERIODS[pi], ord = S.ordView;
+    if (title) title.textContent = S.viewIsState ? 'All California cities, ranked' : 'Cities in this view, ranked';
+    if (sub) {
+      sub.textContent = ord.length + (ord.length === 1 ? ' city' : ' cities and towns') + (S.viewIsState ? ' in California' : ' in the part of the map you are looking at') +
+        ', ranked by ' + p.a + ' change in typical home value. Choose a period heading to re-rank' + (S.mapReady ? ', or a city to outline it on the map.' : '.') +
+        (S.viewIsState ? '' : ' Move the map and this list follows.');
+    }
+    if (!head.firstChild) {
+      var tr = el('tr');
+      [['Rank', 'ffr-num'], ['City', ''], ['County', '']].forEach(function (c) { var th = el('th', c[1], c[0]); th.scope = 'col'; tr.appendChild(th); });
+      PERIODS.forEach(function (q, j) {
+        var th = el('th', 'ffr-num ffr-col-' + j); th.scope = 'col';
+        var b = el('button', 'ffr-th-btn', q.s); b.type = 'button';
+        b.setAttribute('aria-label', 'Rank by ' + q.a + ' change');
+        b.addEventListener('click', function () { setPeriod(j); });
+        th.appendChild(b); tr.appendChild(th);
+      });
+      var tv = el('th', 'ffr-num', 'Typical value'); tv.scope = 'col'; tr.appendChild(tv);
+      head.appendChild(tr);
+    }
+    var table = head.parentNode;
+    if (table) table.className = 'ffr-table ffr-p' + pi;
+    clear(body);
+    var shown = S.all ? ord : ord.slice(0, 15);
+    var frag = document.createDocumentFragment();
+    shown.forEach(function (r) {
+      var tr = el('tr', r.key === S.sel ? 'is-on' : '');
+      tr.appendChild(el('td', 'ffr-num ffr-rank', String(S.rankView[r.key])));
+      var th = el('th'); th.scope = 'row';
+      var b = el('button', 'ffr-row-btn'); b.type = 'button';
+      var dot = el('span', 'ffr-dot'); dot.style.background = colorOf(r.r[pi]) || '#ffffff';
+      b.appendChild(dot);
+      var nm = el('span');
+      nm.appendChild(document.createTextNode(r.city));
+      nm.appendChild(el('span', 'ffr-row-cur', pct(r.r[pi]) + ' over ' + p.l));
+      b.appendChild(nm);
+      b.addEventListener('click', function () { select(r.key === S.sel ? null : r.key, false); });
+      th.appendChild(b); tr.appendChild(th);
+      tr.appendChild(el('td', 'ffr-county', r.county));
+      PERIODS.forEach(function (q, j) { tr.appendChild(el('td', 'ffr-num ffr-col-' + j, pct(r.r[j]))); });
+      tr.appendChild(el('td', 'ffr-num', r.price ? usd(r.price) : '–'));
+      frag.appendChild(tr);
+    });
+    body.appendChild(frag);
+    if (more) {
+      more.hidden = ord.length <= 15;
+      more.textContent = S.all ? 'Show the top 15 only' : 'Show all ' + ord.length;
+    }
+  }
+
+  /* ---------- start ---------- */
+  function wireControls() {
+    var form = $('ffr-search-form'), input = $('ffr-search'), region = $('ffr-region'), more = $('ffr-table-more'), list = $('ffr-city-list');
+    if (region) {
+      REGIONS.forEach(function (r, i) { var o = el('option', null, r[0]); o.value = String(i); region.appendChild(o); });
+      region.addEventListener('change', function () { if (region.value !== '') goRegion(Number(region.value)); region.value = ''; });
+    }
+    if (form && input) {
+      form.addEventListener('submit', function (e) { e.preventDefault(); if (findAndGo(input.value)) input.blur(); });
+      input.addEventListener('change', function () { if (input.value) findAndGo(input.value); });
+    }
+    if (list) {
+      var seen = {}, frag = document.createDocumentFragment();
+      S.rows.forEach(function (r) { seen[r.city] = (seen[r.city] || 0) + 1; });
+      S.rows.forEach(function (r) { var o = el('option'); o.value = seen[r.city] > 1 ? r.city + ', ' + r.county + ' County' : r.city; frag.appendChild(o); });
+      list.appendChild(frag);
+    }
+    if (more) more.addEventListener('click', function () { S.all = !S.all; renderTable(); });
+  }
+  function dataLoaded() {
+    buildRows();
+    S.dataReady = true;
+    var app = $('ffr-map-app');
+    if (app) app.classList.add('is-ready');
+    wireControls();
+    try { S.pendingCity = new URLSearchParams(window.location.search).get('city'); } catch (err) { S.pendingCity = null; }
+    addFeatures();           // also opens the ?city= link once the shapes are on the map
+    refresh(false);
+    if (S.pendingCity && S.mapFailed) { var w = S.pendingCity; S.pendingCity = null; findAndGo(w); }
+  }
+  function start() {
+    var left = 2, failed = false;
+    function done(err) {
+      if (err) failed = true;
+      if (--left) return;
+      if (failed || !window.US_METRO_CITY_DATA) { setMsg('The city data could not be loaded. Please reload the page.'); return; }
+      dataLoaded();
+    }
+    if (window.US_METRO_CITY_DATA) done(null); else loadScript(DATA_URL, done);
+    if (window.CA_CITY_SHAPES) done(null); else loadScript(SHAPES_URL, done);
+    if (window.__ffrMapsAuthFailed) mapsFailed('auth');
+    else if (window.__ffrMapsReady) mapsReady();
+    window.setTimeout(function () { if (!S.mapReady && !S.mapFailed) mapsFailed('timeout'); }, 12000);
+  }
+
+  window.FFRAppreciationMap = { mapsReady: mapsReady, mapsFailed: mapsFailed, state: S };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

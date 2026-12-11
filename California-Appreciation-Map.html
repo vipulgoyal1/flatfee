@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-11085119565"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-11085119565');
+</script>
+
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+  <link rel="shortcut icon" href="assets/images/logo20final-128x90.png" type="image/x-icon">
+  <meta name="description" content="Interactive map of California home appreciation by city. Drag and zoom to any region and compare 1, 3, 5, 10, 20 and 25-year changes in home values for more than 800 cities and towns.">
+  <link rel="canonical" href="https://flatfee-realtor.com/California-Appreciation-Map.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="California Home Appreciation Map by City">
+  <meta property="og:description" content="Interactive map of California home appreciation by city. Drag and zoom to any region and compare 1, 3, 5, 10, 20 and 25-year changes in home values for more than 800 cities and towns.">
+  <meta property="og:url" content="https://flatfee-realtor.com/California-Appreciation-Map.html">
+
+
+  <title>California Home Appreciation Map by City</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/dropdown/css/style.css">
+  <link rel="stylesheet" href="assets/socicon/css/styles.css">
+  <link rel="stylesheet" href="assets/theme/css/style.css">
+  <link rel="preload" href="https://fonts.googleapis.com/css?family=Playfair+Display:400,500,600,700,800,900,400i,500i,600i,700i,800i,900i&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Playfair+Display:400,500,600,700,800,900,400i,500i,600i,700i,800i,900i&display=swap"></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css?family=DM+Sans:100,200,300,400,500,600,700,800,900,100i,200i,300i,400i,500i,600i,700i,800i,900i&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=DM+Sans:100,200,300,400,500,600,700,800,900,100i,200i,300i,400i,500i,600i,700i,800i,900i&display=swap"></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css?family=Lexend:100,200,300,400,500,600,700,800,900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lexend:100,200,300,400,500,600,700,800,900&display=swap"></noscript>
+  <link rel="preload" as="style" href="assets/mobirise/css/mbr-additional.css?v=zWQikK"><link rel="stylesheet" href="assets/mobirise/css/mbr-additional.css?v=zWQikK" type="text/css">
+
+  <style>
+/* ===== SHARED MENU/FOOTER STYLES ===== */
+.cid-uTZO3wYcT2 .navbar .navbar-logo img {
+      height: 2.4rem;
+      width: auto;
+    }
+    @media (min-width: 992px) {
+      .cid-uTZO3wYcT2 .navbar > .container {
+        flex-wrap: nowrap;
+      }
+      .cid-uTZO3wYcT2 .navbar .navbar-collapse {
+        flex-grow: 1;
+        align-items: center;
+      }
+      .cid-uTZO3wYcT2 ul.navbar-nav {
+        flex-wrap: nowrap;
+      }
+      .cid-uTZO3wYcT2 .navbar-buttons {
+        min-width: auto;
+        white-space: nowrap;
+        margin-left: 0.25rem;
+      }
+    }
+    .btn-rankings-outline,
+    .btn-rankings-outline:active,
+    .btn-rankings-outline:focus {
+      background-color: #ffffff !important;
+      border-color: #232323 !important;
+      color: #232323 !important;
+    }
+    .btn-rankings-outline:hover {
+      background-color: #f7f7f7 !important;
+      border-color: #000000 !important;
+      color: #000000 !important;
+    }
+    .cid-uTZO3wYcT2 .navbar-nav .nav-link {
+      font-size: 1rem !important;
+    }
+    .cid-uTZO3wYcT2 .navbar-buttons .btn {
+      border-radius: 999px !important;
+      font-size: 1rem !important;
+      padding: 0.6rem 1rem !important;
+    }
+    .cid-uTZO3wYcT2 .navbar-buttons .btn-black,
+    .cid-uTZO3wYcT2 .navbar-buttons .btn-black:active,
+    .cid-uTZO3wYcT2 .navbar-buttons .btn-black:focus {
+      background-color: #39847a !important;
+      border-color: #39847a !important;
+      color: #ffffff !important;
+    }
+    .cid-uTZO3wYcT2 .navbar-buttons .btn-black:hover {
+      background-color: #2f6e65 !important;
+      border-color: #2f6e65 !important;
+      color: #ffffff !important;
+    }
+
+    /* ===== Redesigned Footer (Option B: Warm Dark + Gold) ===== */
+    .footer-redesigned {
+      background-color: #1b1b1b;
+      color: #ffffff;
+      padding: 60px 0 0 0;
+      font-family: 'DM Sans', 'Lexend', sans-serif;
+    }
+    .footer-redesigned a {
+      color: #bfbfbf;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-redesigned a:hover {
+      color: #d4a853;
+      text-decoration: underline;
+    }
+    .footer-brand-col img {
+      height: 72px;
+      width: auto;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+    .footer-brand-col p {
+      color: #888888;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .footer-social a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #2a2a2a;
+      margin-right: 10px;
+      color: #bfbfbf;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .footer-social a:hover {
+      background-color: #d4a853;
+      color: #1b1b1b;
+      text-decoration: none;
+    }
+    .footer-heading {
+      color: #d4a853;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+    }
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+    .footer-links li a {
+      font-size: 0.9rem;
+    }
+    .footer-bottom {
+      border-top: 1px solid #333333;
+      margin-top: 40px;
+      padding: 20px 0;
+      text-align: center;
+    }
+    .footer-bottom p {
+      color: #666666;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .footer-contact-item {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      color: #bfbfbf;
+      font-size: 0.9rem;
+    }
+    .footer-contact-item .footer-contact-icon {
+      margin-right: 10px;
+      color: #d4a853;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .footer-contact-item a {
+      color: #bfbfbf;
+    }
+    @media (max-width: 767px) {
+      .footer-redesigned {
+        padding: 40px 0 0 0;
+      }
+      .footer-redesigned .col-md-3 {
+        margin-bottom: 30px;
+      }
+      .footer-heading {
+        margin-bottom: 14px;
+      }
+      .footer-brand-col {
+        text-align: center;
+      }
+      .footer-contact-item {
+        justify-content: center;
+      }
+      .footer-social {
+        text-align: center;
+      }
+    }
+/* ===== /SHARED MENU/FOOTER STYLES ===== */
+
+/* ---- Page header (same look as the ranking pages) ---- */
+.sf-rankings-section { padding: 56px 0 44px; background: #ffffff; border-bottom: 1px solid #ece8df; }
+.sf-rankings-section .section-label { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #936d1c; margin-bottom: 0.5rem; display: block; }
+.sf-rankings-section h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 700; color: #1b1b1b; line-height: 1.2; margin-bottom: 0.8rem; }
+.rankings-accent-line { width: 48px; height: 4px; background: #d4a853; border-radius: 2px; }
+.ranking-sub { font-family: 'DM Sans', sans-serif; font-size: 0.97rem; color: #555; line-height: 1.8; margin-bottom: 1.4rem; }
+.ranking-tip-badge { display: flex; align-items: flex-start; gap: 12px; background: #fdf8f0; border: 1px solid #e8d8a0; border-left: 4px solid #d4a853; border-radius: 0 8px 8px 0; padding: 13px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: #555; line-height: 1.6; }
+.ranking-tip-icon { color: #936d1c; font-size: 1.15rem; flex-shrink: 0; margin-top: 1px; }
+.ranking-tip-badge a { color: #2c5364; font-weight: 600; text-decoration: none; }
+.ranking-tip-badge a:hover { color: #2f6e65; }
+
+/* ---- California appreciation map ---- */
+.ffr-app, .ffr-tablesec, .ffr-about { background: #ffffff; font-family: 'DM Sans', sans-serif; color: #1b1b1b; }
+.ffr-app { padding: 26px 0 8px; }
+.ffr-app .container, .ffr-tablesec .container, .ffr-about .container { max-width: 1320px; }
+.ffr-app button, .ffr-tablesec button, .ffr-app input, .ffr-app select { font-family: inherit; }
+.ffr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-bottom: 14px; }
+.ffr-ctl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; }
+.ffr-ctl-label { font-size: 15px; font-weight: 600; margin: 0; color: #1b1b1b; }
+#ffr-periods { display: flex; flex-wrap: wrap; gap: 8px; }
+.ffr-pbtn { height: 44px; padding: 0 18px; border: 1px solid #cfcabd; border-radius: 999px; background: #ffffff; color: #1b1b1b; font-size: 15px; font-weight: 600; cursor: pointer; }
+.ffr-pbtn.is-on { background: #1b1b1b; border-color: #1b1b1b; color: #ffffff; }
+#ffr-search, #ffr-region { height: 44px; padding: 0 14px; border: 1px solid #cfcabd; border-radius: 10px; background: #ffffff; color: #1b1b1b; font-size: 15px; }
+#ffr-search { width: 190px; }
+.ffr-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.ffr-btn-solid { background: #2f6e65; border: 1px solid #2f6e65; color: #ffffff; }
+.ffr-btn-solid:hover { background: #265a52; color: #ffffff; }
+.ffr-btn-line { background: #ffffff; border: 1px solid #232323; color: #232323; }
+.ffr-btn-line:hover { background: #f5f2ea; color: #232323; }
+.ffr-note { font-size: 14px; color: #8a4b00; margin-bottom: 8px; }
+.ffr-note:empty { display: none; }
+.ffr-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.ffr-mapcol { flex: 999 1 560px; min-width: 0; }
+.ffr-side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.ffr-mapwrap { position: relative; border: 1px solid #e3dfd5; border-radius: 14px; overflow: hidden; background: #e8eef0; }
+#ffr-map { width: 100%; height: min(72vh, 720px); min-height: 440px; }
+#ffr-tip { position: absolute; z-index: 5; width: 204px; box-sizing: border-box; padding: 10px 12px; background: #ffffff; border: 1px solid #d9d5ca; border-radius: 10px; box-shadow: 0 6px 20px rgba(27, 27, 27, 0.14); pointer-events: none; }
+#ffr-tip[hidden], .ffr-mapmsg[hidden], .ffr-lists[hidden], .ffr-more[hidden] { display: none; }
+.ffr-tip-name { font-size: 13px; color: #555555; }
+.ffr-tip-val { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.ffr-tip-sub { font-size: 12.5px; color: #555555; }
+.ffr-mapmsg { margin-top: 10px; padding: 12px 14px; border: 1px solid #e8d8a0; border-radius: 10px; background: #fdf8f0; font-size: 14px; color: #555555; }
+.ffr-legend { margin-top: 12px; width: 300px; max-width: 100%; box-sizing: border-box; padding: 12px 14px; background: rgba(255, 255, 255, 0.96); border: 1px solid #e3dfd5; border-radius: 10px; font-family: 'DM Sans', sans-serif; color: #1b1b1b; }
+.ffr-legend:empty { display: none; }
+.ffr-legend-in { margin: 0 0 22px 10px; box-shadow: 0 2px 8px rgba(27, 27, 27, 0.12); }
+.ffr-lg-title { font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
+.ffr-lg-sw { display: flex; gap: 2px; }
+.ffr-lg-sw div { flex: 1 1 0; height: 12px; }
+.ffr-lg-tk { display: flex; margin-top: 4px; font-size: 11.5px; color: #555555; }
+.ffr-lg-tk div { flex: 1 1 0; text-align: right; }
+.ffr-lg-tk span { display: inline-block; transform: translateX(50%); }
+.ffr-lg-note { margin-top: 8px; font-size: 11.5px; color: #555555; }
+.ffr-lg-mode { display: flex; gap: 6px; margin-top: 8px; }
+.ffr-lg-btn { flex: 1 1 0; min-height: 36px; padding: 4px 6px; border: 1px solid #cfcabd; border-radius: 8px; background: #ffffff; color: #1b1b1b; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ffr-lg-btn.is-on { background: #1b1b1b; border-color: #1b1b1b; color: #ffffff; }
+.ffr-hint { margin: 10px 2px 0; font-size: 13px; line-height: 1.5; color: #6b6b6b; }
+.ffr-card { border: 1px solid #e3dfd5; border-radius: 14px; padding: 22px 22px 20px; background: #ffffff; }
+.ffr-kicker { font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #936d1c; }
+.ffr-card-name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 28px; line-height: 1.2; margin: 6px 0 2px; color: #1b1b1b; }
+.ffr-card-county { font-size: 14px; color: #555555; }
+.ffr-card-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 14px; }
+.ffr-card-val { font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+.ffr-card-sub, .ffr-card-rank { font-size: 14px; color: #555555; }
+.ffr-card-rank { margin-top: 8px; }
+.ffr-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+.ffr-tile { min-height: 48px; padding: 8px 2px; border: 1px solid #ece8df; border-radius: 8px; background: #ffffff; text-align: center; color: #1b1b1b; cursor: pointer; }
+.ffr-tile.is-on { background: #f5f2ea; border-color: #d9d2c0; }
+.ffr-tile-l { display: block; font-size: 12px; color: #555555; }
+.ffr-tile-v { display: block; font-size: 13px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
+.ffr-card-cash { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid #ece8df; font-size: 14px; line-height: 1.6; color: #555555; }
+.ffr-card-cash strong { color: #1b1b1b; }
+.ffr-card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ffr-card-empty { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: #555555; }
+.ffr-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px 28px; padding: 20px 22px; margin-top: 20px; }
+.ffr-list-title { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; margin: 0 0 8px; color: #1b1b1b; }
+.ffr-list { display: flex; flex-direction: column; gap: 2px; }
+.ffr-list-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 8px; background: transparent; color: #1b1b1b; text-align: left; cursor: pointer; }
+.ffr-list-row:hover, .ffr-list-row.is-on { background: #f5f2ea; }
+.ffr-list-rank { font-size: 13px; color: #6b6b6b; text-align: right; font-variant-numeric: tabular-nums; }
+.ffr-list-mid { min-width: 0; }
+.ffr-list-name { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.ffr-list-bar { display: block; height: 6px; margin-top: 4px; border-radius: 0 3px 3px 0; }
+.ffr-list-val { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ffr-tablesec { padding: 36px 0 0; }
+.ffr-h2 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.25; margin: 0 0 6px; color: #1b1b1b; }
+.ffr-sub { margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #555555; }
+.ffr-tablewrap { overflow-x: auto; border: 1px solid #e3dfd5; border-radius: 14px; }
+.ffr-table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0; font-size: 14px; margin: 0; }
+.ffr-table th, .ffr-table td { padding: 10px; border-bottom: 1px solid #ece8df; text-align: left; font-weight: 400; color: #1b1b1b; }
+.ffr-table thead th { background: #faf8f3; font-size: 13px; font-weight: 600; color: #555555; padding: 0 10px; height: 46px; white-space: nowrap; }
+.ffr-table tbody tr:last-child th, .ffr-table tbody tr:last-child td { border-bottom: 0; }
+.ffr-table tbody tr:hover th, .ffr-table tbody tr:hover td, .ffr-table tbody tr.is-on th, .ffr-table tbody tr.is-on td { background: #faf8f3; }
+.ffr-table .ffr-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ffr-table td.ffr-rank, .ffr-table td.ffr-county { color: #555555; }
+.ffr-table tbody th { padding: 0 10px; font-size: 15px; font-weight: 600; }
+.ffr-th-btn { min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #555555; cursor: pointer; }
+.ffr-row-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: #1b1b1b; text-align: left; cursor: pointer; }
+.ffr-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.1); }
+.ffr-row-cur { display: none; font-size: 13px; font-weight: 500; color: #555555; }
+.ffr-p0 .ffr-col-0, .ffr-p1 .ffr-col-1, .ffr-p2 .ffr-col-2, .ffr-p3 .ffr-col-3, .ffr-p4 .ffr-col-4, .ffr-p5 .ffr-col-5 { background: #f5f2ea; font-weight: 700; }
+.ffr-p0 .ffr-col-0 .ffr-th-btn, .ffr-p1 .ffr-col-1 .ffr-th-btn, .ffr-p2 .ffr-col-2 .ffr-th-btn, .ffr-p3 .ffr-col-3 .ffr-th-btn, .ffr-p4 .ffr-col-4 .ffr-th-btn, .ffr-p5 .ffr-col-5 .ffr-th-btn { color: #1b1b1b; font-weight: 700; text-decoration: underline; }
+.ffr-more { margin-top: 14px; }
+.ffr-about { padding: 44px 0 60px; }
+.ffr-about p { max-width: 760px; margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #555555; }
+.ffr-about p.ffr-source { margin-top: 22px; font-size: 13px; line-height: 1.6; color: #6b6b6b; }
+.ffr-about a { color: #2c5364; font-weight: 600; }
+.ffr-about a:hover { color: #2f6e65; }
+@media (max-width: 760px) {
+  #ffr-map { height: 62vh; min-height: 380px; }
+  .ffr-row-cur { display: block; }
+  #ffr-search { width: 150px; }
+  .ffr-pbtn { padding: 0 13px; }
+  .ffr-card-val { font-size: 40px; }
+}
+  </style>
+
+</head>
+<body>
+  <!-- ===== Welcome banner for visitors coming from cashbackagent.net ===== -->
+<script>
+(function () {
+  const u   = new URL(location.href);
+  const src = u.searchParams.get('src');          // null | 'cb' | 'cb/xxx'
+
+  /* Exit if no flag or not starting with 'cb' --------------------------- */
+  if (!src || !src.startsWith('cb')) return;
+
+  /* One-per-session guard ---------------------------------------------- */
+  if (sessionStorage.getItem('welcomeDismissed')) return;
+  sessionStorage.setItem('welcomeDismissed', '1');
+
+  /* If Squarespace stuffed the path inside the src value, pull it out --- */
+  const extraPath = src.slice(2);                 // everything after 'cb'
+  if (extraPath.startsWith('/')) {
+    if (u.pathname === '/' || u.pathname === '') {
+      u.pathname = extraPath;                     // restore /contact.html etc.
+    }
+  }
+
+  /* Strip the flag (and its junk) from the URL ------------------------- */
+  u.searchParams.delete('src');
+  if (history.replaceState) {
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  }
+
+  /* Build the banner --------------------------------------------------- */
+  const bar = document.createElement('div');
+  bar.innerHTML = `
+      Cashbackagent has moved to a new URL!&nbsp;
+      Please bookmark <strong>flatfee-realtor.com</strong>.
+      <button aria-label="Close" style="
+          margin-left:.8rem;background:transparent;border:0;
+          font-size:20px;cursor:pointer;line-height:1;">&times;</button>`;
+  bar.style.cssText = `
+      position:fixed;top:0;left:0;right:0;z-index:9999;
+      padding:12px 8px;background:#fffae6;color:#222;
+      font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+      text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.15)`;
+
+  /* Hide after 5 s or when dismissed ----------------------------------- */
+  const hide = () => bar.remove();
+  bar.querySelector('button').onclick = hide;
+  setTimeout(hide, 5000);
+
+  (document.body || document.documentElement).appendChild(bar);
+})();
+</script>
+
+  <section data-bs-version="5.1" class="menu menu2 cid-uTZO3wYcT2" once="menu" id="menu2-4t">
+
+    <nav class="navbar navbar-dropdown navbar-fixed-top navbar-expand-lg">
+        <div class="container">
+            <div class="navbar-brand">
+                <span class="navbar-logo">
+                    <a href="index.html">
+                        <img src="assets/images/logo-ffr-2-337x337.png" alt="Flat Fee Realtor">
+                    </a>
+                </span>
+            </div>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav nav-dropdown navbar-nav-top-padding" data-app-modern-menu="true"><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Process</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sfbay.html">SF Bay</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="locations.html">Locations</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="blog.html">Blog</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="properties.html">Properties</a></li></ul>
+
+                <div class="navbar-buttons mbr-section-btn"><a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Rankings</a> <a class="btn btn-black display-4" href="contact.html">Contact</a></div>
+            </div>
+        </div>
+    </nav>
+</section>
+
+
+<!-- =====================================================
+     CALIFORNIA APPRECIATION MAP
+     ===================================================== -->
+<section class="sf-rankings-section">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-5">
+        <span class="section-label">Real Estate Data</span>
+        <h1>California Home Appreciation Map</h1>
+        <div class="rankings-accent-line"></div>
+      </div>
+      <div class="col-lg-7">
+        <p class="ranking-sub">Which California cities have appreciated the most? Drag and zoom the map to any region, choose a period, and every city is colored by the change in its typical home value. We cover more than 800 cities and towns over 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
+        <div class="ranking-tip-badge">
+          <span class="ranking-tip-icon">&#9432;</span>
+          <span>Prefer a table? The <a href="Appreciation-Rankings-Hub.html">Appreciation Rankings Hub</a> has sortable rankings for the Bay Area, Southern California and the whole country.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ffr-app" id="ffr-map-app">
+  <div class="container">
+    <div class="ffr-controls">
+      <div class="ffr-ctl-group">
+        <span class="ffr-ctl-label" id="ffr-plabel">Appreciation over</span>
+        <div id="ffr-periods" role="group" aria-labelledby="ffr-plabel"></div>
+      </div>
+      <form class="ffr-ctl-group" id="ffr-search-form" role="search">
+        <label class="ffr-ctl-label" for="ffr-search">Find a city</label>
+        <input id="ffr-search" type="search" list="ffr-city-list" placeholder="e.g. San Jose" autocomplete="off">
+        <datalist id="ffr-city-list"></datalist>
+        <button type="submit" class="ffr-btn ffr-btn-line">Go</button>
+      </form>
+      <div class="ffr-ctl-group">
+        <label class="ffr-ctl-label" for="ffr-region">Jump to</label>
+        <select id="ffr-region"><option value="">Choose a region</option></select>
+      </div>
+    </div>
+    <div class="ffr-note" id="ffr-search-note" aria-live="polite"></div>
+
+    <div class="ffr-grid">
+      <div class="ffr-mapcol">
+        <div class="ffr-mapwrap" id="ffr-mapwrap">
+          <div id="ffr-map" aria-label="Map of California. Each city is shaded by the change in its typical home value over the chosen period. The ranking table below lists the same values."></div>
+          <div id="ffr-tip" hidden></div>
+        </div>
+        <div class="ffr-mapmsg" id="ffr-mapmsg" hidden></div>
+        <div class="ffr-legend" id="ffr-legend"></div>
+        <p class="ffr-hint">Drag the map to move, and use the + and &minus; buttons or pinch to zoom. On a computer, hold Ctrl (&#8984; on a Mac) while scrolling to zoom. Select a city for its numbers.</p>
+        <section class="ffr-card ffr-lists" id="ffr-lists" hidden></section>
+      </div>
+      <aside class="ffr-side">
+        <section class="ffr-card" id="ffr-card" aria-live="polite"><p class="ffr-card-empty">Loading city data&hellip;</p></section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="ffr-tablesec">
+  <div class="container">
+    <h2 class="ffr-h2" id="ffr-table-title">Cities in this view, ranked</h2>
+    <p class="ffr-sub" id="ffr-table-sub">Loading&hellip;</p>
+    <div class="ffr-tablewrap">
+      <table class="ffr-table">
+        <thead id="ffr-table-head"></thead>
+        <tbody id="ffr-table-body"></tbody>
+      </table>
+    </div>
+    <button type="button" class="ffr-btn ffr-btn-line ffr-more" id="ffr-table-more" hidden>Show all</button>
+  </div>
+</section>
+
+<section class="ffr-about">
+  <div class="container">
+    <h2 class="ffr-h2">How to read this map</h2>
+    <p>Each shape is a city or town. Its color shows how much the typical home value changed over the period you picked: darker teal means faster growth, and amber means values fell. The numbers are total change over the whole period, with the yearly rate shown next to them.</p>
+    <p>The colors compare the cities you are looking at, so every region shows its own leaders and laggards. To compare regions with each other on a single scale, switch the legend to &ldquo;All of California&rdquo;.</p>
+    <p class="ffr-source">Source: Zillow Home Value Index for single-family homes. City boundaries: U.S. Census Bureau, 2022. A few dozen small rural communities have no Census boundary; they are in our data but cannot be drawn on the map. Cashback figures are estimates based on a 2.5% buyer-agent commission and our flat fee.</p>
+  </div>
+</section>
+
+<!-- ===== REDESIGNED FOOTER ===== -->
+<footer class="footer-redesigned">
+    <div class="container">
+        <div class="row">
+            <!-- Column 1: Brand + Contact -->
+            <div class="col-12 col-md-6 col-lg-3 mb-4">
+                <div class="footer-brand-col">
+                    <img src="assets/images/logo-ffr-2-337x337.png" alt="Flat Fee Realtor">
+                    <p>Top 1% Realtors with all 5-Star reviews. Flat fee, maximum cashback. Full service representation.</p>
+                </div>
+                <div class="footer-contact-item">
+                    <span class="footer-contact-icon">&#9742;</span>
+                    <span>408-682-0855</span>
+                </div>
+                <div class="footer-contact-item">
+                    <span class="footer-contact-icon">&#9993;</span>
+                    <a href="mailto:info@flatfee-realtor.com">info@flatfee-realtor.com</a>
+                </div>
+                <div class="footer-social" style="margin-top: 16px;">
+                    <a href="https://www.reddit.com/user/flatfee-realtor/" target="_blank" aria-label="Reddit">
+                        <span class="mbr-iconfont socicon-reddit socicon"></span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Locations -->
+            <div class="col-6 col-md-6 col-lg-3 mb-4">
+                <h5 class="footer-heading">Locations</h5>
+                <ul class="footer-links">
+                    <li><a href="San-Jose.html">San Jose, CA</a></li>
+                    <li><a href="San-Francisco.html">San Francisco, CA</a></li>
+                    <li><a href="Oakland.html">Oakland, CA</a></li>
+                    <li><a href="Fremont.html">Fremont, CA</a></li>
+                    <li><a href="San-Mateo.html">San Mateo, CA</a></li>
+                    <li><a href="Los-Angeles.html">Los Angeles, CA</a></li>
+                    <li><a href="San-Diego.html">San Diego, CA</a></li>
+                    <li><a href="Sacramento.html">Sacramento, CA</a></li>
+                    <li><a href="locations.html">See More</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Appreciation Rankings -->
+            <div class="col-6 col-md-6 col-lg-3 mb-4">
+                <h5 class="footer-heading">Rankings</h5>
+                <ul class="footer-links">
+                    <li><a href="Appreciation-Rankings-Hub.html">Real Estate Appreciation Hub</a></li>
+                    <li><a href="Bay-Area-City-Appreciation-Ranking.html">Bay Area Appreciation Ranking</a></li>
+                    <li><a href="Southern-CA-City-Appreciation-Ranking.html">Southern CA Appreciation Rankings</a></li>
+                    <li><a href="US-City-Appreciation-Ranking.html">California Appreciation Rankings</a></li>
+                    <li><a href="US-City-Appreciation-Ranking.html">US Appreciation Rankings</a></li>
+                    <li><a href="US-Neighborhood-Appreciation-Ranking.html">Neighborhood Level Rankings</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Company -->
+            <div class="col-6 col-md-6 col-lg-3 mb-4">
+                <h5 class="footer-heading">Company</h5>
+                <ul class="footer-links">
+                    <li><a href="reviews.html">Client Reviews</a></li>
+                    <li><a href="properties.html">Closed Properties</a></li>
+                    <li><a href="blog.html">Our Blog</a></li>
+                    <li><a href="license.html">License Information</a></li>
+                    <li><a href="terms.html">Terms and Conditions</a></li>
+                    <li><a href="privacy.html">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="footer-bottom">
+            <p>&copy; Copyright 2026 Flat Fee Realtor (formerly Cashbackagent)</p>
+        </div>
+    </div>
+</footer>
+
+
+<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/smoothscroll/smooth-scroll.js"></script>
+  <script src="assets/ytplayer/index.js"></script>
+  <script src="assets/dropdown/js/navbar-dropdown.js"></script>
+  <script src="assets/theme/js/script.js"></script>
+
+  <!-- Default Statcounter code for flatfee
+http://flatfee-realtor.com -->
+<script type="text/javascript">
+var sc_project=13140329;
+var sc_invisible=1;
+var sc_security="04536c4a";
+</script>
+<script type="text/javascript"
+src="https://www.statcounter.com/counter/counter.js"
+async></script>
+<noscript><div class="statcounter"><a title="Web Analytics"
+href="https://statcounter.com/" target="_blank"><img
+class="statcounter"
+src="https://c.statcounter.com/13140329/0/04536c4a/1/"
+alt="Web Analytics"
+referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
+
+<!-- California appreciation map: Google Maps plus the city colors -->
+<script>
+  window.ffrMapsReady = function () { window.__ffrMapsReady = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsReady(); };
+  window.gm_authFailure = function () { window.__ffrMapsAuthFailed = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsFailed('auth'); };
+</script>
+<script src="assets/js/ca-appreciation-map.js?v=1" defer></script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD81IOrhUrp-0W_tG9TlbvvRPbfWk6qsHY&v=weekly&loading=async&callback=ffrMapsReady"></script>
+
+ </body>
+</html>
