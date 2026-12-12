@@ -258,9 +258,6 @@
 .ffr-lg-tk div { flex: 1 1 0; text-align: right; }
 .ffr-lg-tk span { display: inline-block; transform: translateX(50%); }
 .ffr-lg-note { margin-top: 8px; font-size: 11.5px; color: #555555; }
-.ffr-lg-mode { display: flex; gap: 6px; margin-top: 8px; }
-.ffr-lg-btn { flex: 1 1 0; min-height: 36px; padding: 4px 6px; border: 1px solid #cfcabd; border-radius: 8px; background: #ffffff; color: #1b1b1b; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-.ffr-lg-btn.is-on { background: #1b1b1b; border-color: #1b1b1b; color: #ffffff; }
 .ffr-hint { margin: 10px 2px 0; font-size: 13px; line-height: 1.5; color: #6b6b6b; }
 .ffr-card { border: 1px solid #e3dfd5; border-radius: 14px; padding: 22px 22px 20px; background: #ffffff; }
 .ffr-kicker { font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #936d1c; }
@@ -482,7 +479,7 @@
   <div class="container">
     <h2 class="ffr-h2">How to read this map</h2>
     <p>Each shape is a city or town. Its color shows how much the typical home value changed over the period you picked: darker teal means faster growth, and amber means values fell. The numbers are total change over the whole period, with the yearly rate shown next to them.</p>
-    <p>The colors compare the cities you are looking at, so every region shows its own leaders and laggards. To compare regions with each other on a single scale, switch the legend to &ldquo;All of California&rdquo;.</p>
+    <p>The colors compare the cities you are looking at, so every region shows its own leaders and laggards. Zoom out to compare regions with each other.</p>
     <p class="ffr-source">Source: Zillow Home Value Index for single-family homes. City boundaries: U.S. Census Bureau, 2022. A few dozen small rural communities have no Census boundary; they are in our data but cannot be drawn on the map. Cashback figures are estimates based on a 2.5% buyer-agent commission and our flat fee.</p>
   </div>
 </section>
@@ -592,7 +589,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
   window.ffrMapsReady = function () { window.__ffrMapsReady = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsReady(); };
   window.gm_authFailure = function () { window.__ffrMapsAuthFailed = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsFailed('auth'); };
 </script>
-<script src="assets/js/ca-appreciation-map.js?v=1" defer></script>
+<script src="assets/js/ca-appreciation-map.js?v=2" defer></script>
 <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD81IOrhUrp-0W_tG9TlbvvRPbfWk6qsHY&v=weekly&loading=async&callback=ffrMapsReady"></script>
 
  </body>

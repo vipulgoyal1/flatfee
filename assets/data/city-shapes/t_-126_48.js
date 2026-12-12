@@ -1,0 +1,2 @@
+/* City outlines for one 2-degree map tile. Each entry: [state, "City|County", [west,south,east,north], polygons]; degrees x 100000, delta-encoded per ring. Source: U.S. Census Bureau cartographic boundary files, 2022 (public domain). */
+(window.FFR_SHAPE_TILES=window.FFR_SHAPE_TILES||{})["-126_48"]={"v":1,"precision":100000,"features":[["WA","Sekiu|Clallam County",[-12430636,4825878,-12429606,4826917],[[[-12430636,4826171,321,-80,351,-141,358,-72,-414,302,-60,211,188,200,-23,233,-426,93,-9,-557]]]]]};

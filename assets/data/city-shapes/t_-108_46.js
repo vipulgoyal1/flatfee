@@ -1,0 +1,2 @@
+/* City outlines for one 2-degree map tile. Each entry: [state, "City|County", [west,south,east,north], polygons]; degrees x 100000, delta-encoded per ring. Source: U.S. Census Bureau cartographic boundary files, 2022 (public domain). */
+(window.FFR_SHAPE_TILES=window.FFR_SHAPE_TILES||{})["-108_46"]={"v":1,"precision":100000,"features":[["MT","Custer|Yellowstone County",[-10756953,4612590,-10754431,4613328],[[[-10756953,4612637,587,63,688,-88,338,62,282,-84,100,116,-2,211,499,1,30,410,-973,-256,-54,190,-244,-7,-571,-211,36,-133,-709,-169]]]]]};

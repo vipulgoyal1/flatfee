@@ -1,0 +1,2 @@
+/* City outlines for one 2-degree map tile. Each entry: [state, "City|County", [west,south,east,north], polygons]; degrees x 100000, delta-encoded per ring. Source: U.S. Census Bureau cartographic boundary files, 2022 (public domain). */
+(window.FFR_SHAPE_TILES=window.FFR_SHAPE_TILES||{})["-110_46"]={"v":1,"precision":100000,"features":[["MT","Broadview|Yellowstone County",[-10888466,4609540,-10887321,4610253],[[[-10888466,4609540,1145,7,-3,706,-1127,-58]]]]]};

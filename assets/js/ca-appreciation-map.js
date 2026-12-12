@@ -51,7 +51,7 @@
   ];
 
   var S = {
-    pi: 3, scale: 'view', sel: null, all: false,
+    pi: 3, sel: null, all: false,
     rows: [], byKey: {}, mapped: [], shapes: {}, state: [],
     view: [], viewIsState: true, cur: null, ordView: [], rankView: {},
     sig: '', map: null, mapReady: false, dataReady: false, featuresAdded: false, mapFailed: false, legendInMap: false, pendingCity: null
@@ -177,7 +177,7 @@
     S.ordView = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
     S.rankView = {};
     S.ordView.forEach(function (r, i) { S.rankView[r.key] = i + 1; });
-    if (S.scale === 'view' && !S.viewIsState && withVal.length >= 12) {
+    if (!S.viewIsState && withVal.length >= 12) {
       S.cur = { cls: classify(withVal.map(function (r) { return r.r[pi]; }), st.div), local: true, n: withVal.length };
     } else {
       S.cur = { cls: st.cls, local: false, n: st.n };
@@ -244,6 +244,7 @@
       S.map = new g.Map(box, {
         center: { lat: 37.77, lng: -122.2 }, zoom: window.innerWidth < 700 ? 8 : 9, minZoom: 5, maxZoom: 15,
         mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false,
+        zoomControl: true, cameraControl: false,
         restriction: { latLngBounds: { north: 43.6, south: 30.9, west: -128.5, east: -110.5 }, strictBounds: false },
         styles: MAP_STYLE
       });
@@ -251,7 +252,7 @@
     S.mapReady = true; S.mapFailed = false;
     setMsg('');
     var legend = $('ffr-legend');
-    if (legend && g.ControlPosition && S.map.controls && window.innerWidth >= 700) {
+    if (legend && g.ControlPosition && S.map.controls && box.offsetWidth >= 760) {
       legend.classList.add('ffr-legend-in');
       S.map.controls[g.ControlPosition.LEFT_BOTTOM].push(legend);
       S.legendInMap = true;
@@ -309,8 +310,7 @@
   function hideTip() { var tip = $('ffr-tip'); if (tip) tip.hidden = true; }
 
   /* ---------- actions ---------- */
-  function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; refresh(false); }
-  function setScale(mode) { if (mode === S.scale) return; S.scale = mode; refresh(false); }
+  function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; hideTip(); refresh(false); }
   function select(key, move) {
     S.sel = key && S.byKey[key] ? key : null;
     if (S.sel && move && S.mapReady && S.byKey[S.sel].bb) {
@@ -376,19 +376,6 @@
     tk.appendChild(el('div'));
     box.appendChild(tk);
     box.appendChild(el('div', 'ffr-lg-note', S.cur.local ? 'Colors compare the ' + S.cur.n + ' cities in view.' : 'Colors compare all ' + S.cur.n + ' California cities.'));
-    if (S.mapReady) {
-      var row = el('div', 'ffr-lg-mode');
-      row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', 'What the colors compare');
-      [['view', 'This view'], ['state', 'All of California']].forEach(function (m) {
-        var b = el('button', 'ffr-lg-btn' + (S.scale === m[0] ? ' is-on' : ''), m[1]);
-        b.type = 'button';
-        b.setAttribute('aria-pressed', S.scale === m[0] ? 'true' : 'false');
-        b.addEventListener('click', function () { setScale(m[0]); });
-        row.appendChild(b);
-      });
-      box.appendChild(row);
-    }
   }
   function renderCard() {
     var box = $('ffr-card');

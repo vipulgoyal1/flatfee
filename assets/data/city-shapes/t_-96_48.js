@@ -1,0 +1,2 @@
+/* City outlines for one 2-degree map tile. Each entry: [state, "City|County", [west,south,east,north], polygons]; degrees x 100000, delta-encoded per ring. Source: U.S. Census Bureau cartographic boundary files, 2022 (public domain). */
+(window.FFR_SHAPE_TILES=window.FFR_SHAPE_TILES||{})["-96_48"]={"v":1,"precision":100000,"features":[["MN","Grygla|Beltrami County",[-9563200,4828617,-9561376,4830869],[[[-9563200,4829253,475,0,61,-636,206,1,-40,992,1001,-1,3,321,118,107,-116,300,-333,2,-318,283,-428,-12,5,256,-555,3,82,-567,292,-33,-48,-657,-405,0]]]]]};
