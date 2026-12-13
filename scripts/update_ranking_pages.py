@@ -48,6 +48,7 @@ REGIONAL_PAGES = (
 CITY_PREFIX = "window.US_METRO_CITY_DATA="
 NEIGHBORHOOD_PREFIX = "window.US_NEIGHBORHOOD_DATA="
 RAW_DATA_PATTERN = re.compile(r"(\s*const\s+rawData\s*=\s*)(\[.*?\])(\s*;)", re.DOTALL)
+FORWARD_PATTERN = re.compile(r'<meta\s+http-equiv="refresh"', re.IGNORECASE)
 HUB_DATE_PATTERN = re.compile(r"Data updated through [A-Za-z]+ \d{1,2}, \d{4}\.")
 METRIC_FIELDS = tuple(
     field
@@ -280,6 +281,15 @@ def update_neighborhood_asset(
     }
 
 
+def is_forwarding_page(page_text: str) -> bool:
+    """True for a regional ranking page that now only forwards to an appreciation map.
+
+    Such a page carries no ranking data of its own (the maps read the national
+    city asset), so the numeric refresh has nothing to update in it.
+    """
+    return bool(FORWARD_PATTERN.search(page_text)) and not RAW_DATA_PATTERN.search(page_text)
+
+
 def parse_regional_rows(page_text: str, page_name: str) -> tuple[re.Match[str], list[dict[str, Any]]]:
     matches = list(RAW_DATA_PATTERN.finditer(page_text))
     if len(matches) != 1:
@@ -422,6 +432,9 @@ def build_update() -> tuple[dict[Path, str], dict[str, Any], dict[str, Any]]:
     regional_report: dict[str, Any] = {}
     for page_path in REGIONAL_PAGES:
         original_page = page_path.read_text(encoding="utf-8-sig")
+        if is_forwarding_page(original_page):
+            regional_report[page_path.name] = {"records": 0, "matched": 0, "forwarded": True}
+            continue
         updated_page, old_rows, new_rows = transform_regional_page(
             original_page,
             page_path.name,

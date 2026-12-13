@@ -812,12 +812,14 @@
     },
     "regional_pages": {
       "Bay-Area-City-Appreciation-Ranking.html": {
-        "records": 50,
-        "matched": 50
+        "records": 0,
+        "matched": 0,
+        "forwarded": true
       },
       "Southern-CA-City-Appreciation-Ranking.html": {
-        "records": 50,
-        "matched": 50
+        "records": 0,
+        "matched": 0,
+        "forwarded": true
       }
     }
   }

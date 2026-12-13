@@ -25,6 +25,7 @@ from update_ranking_pages import (  # noqa: E402
     REGIONAL_PAGES,
     build_update,
     city_signature,
+    is_forwarding_page,
     load_js_asset,
     neighborhood_signature,
     parse_regional_rows,
@@ -63,6 +64,11 @@ class RankingPageUpdateTests(unittest.TestCase):
         for page in REGIONAL_PAGES:
             with self.subTest(page=page.name):
                 old_text = page.read_text(encoding="utf-8-sig")
+                if is_forwarding_page(old_text):
+                    # The page forwards to an appreciation map and has no data to refresh.
+                    self.assertNotIn(page, self.outputs)
+                    self.assertTrue(self.report["regional_pages"][page.name]["forwarded"])
+                    continue
                 _old_match, old_rows = parse_regional_rows(old_text, page.name)
                 _new_match, new_rows = parse_regional_rows(self.outputs[page], page.name)
                 self.assertEqual([row["city"] for row in old_rows], [row["city"] for row in new_rows])

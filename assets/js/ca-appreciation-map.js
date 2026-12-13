@@ -2,10 +2,13 @@
    Values come from assets/data/us_metro_city_data.js (the same file the US city ranking uses, so the
    monthly data refresh flows through). Boundaries come from assets/data/ca_city_shapes.js.
    The map itself is Google Maps; this script only draws the city colors on top of it.
-   "Cities shown" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in. */
+   "Cities shown" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in.
+   A city page can embed a small version: it sets window.FFR_MAP_OPTIONS = { embed: true, city: 'San Jose', onPeriod: fn }
+   before loading this script, provides only the map, tooltip, message and legend elements, and drives the period itself. */
 (function () {
   'use strict';
 
+  var OPT = window.FFR_MAP_OPTIONS || {};
   var DATA_URL = 'assets/data/us_metro_city_data.js';
   var SHAPES_URL = 'assets/data/ca_city_shapes.js';
 
@@ -63,7 +66,7 @@
 
   var S = {
     pi: 3, sel: null, all: false,
-    pop: 'auto', level: 0, lim: Infinity, pools: {}, pendingRegion: null,
+    pop: 'auto', level: 0, lim: Infinity, pools: {}, pendingRegion: null, settled: false, settling: false, styleDue: false,
     rows: [], byKey: {}, mapped: [], shapes: {}, state: {},
     view: [], viewIsState: true, cur: null, ordView: [], rankView: {},
     sig: '', map: null, mapReady: false, dataReady: false, featuresAdded: false, mapFailed: false, legendInMap: false, pendingCity: null
@@ -229,9 +232,17 @@
   /* ---------- map ---------- */
   function styleFn(feature) {
     var r = S.byKey[feature.getId()], v = r ? r.r[S.pi] : null, c = colorOf(v);
-    if (r && r.size > S.lim && r.key !== S.sel) return { visible: false };     // smaller than the level in force; a selected city always shows
+    // smaller than the level in force: hidden, except while it is the selected city. Nothing is hidden until the map has settled (see restyle).
+    if (S.settled && r && r.size > S.lim && r.key !== S.sel) return { visible: false };
     if (!c) return { fillOpacity: 0, strokeColor: '#7d7d7d', strokeWeight: 0.6, strokeOpacity: 0.7, zIndex: 1 };
     return { fillColor: c, fillOpacity: FILL_OPACITY, strokeColor: '#ffffff', strokeWeight: 0.8, strokeOpacity: 0.95, zIndex: 1 };
+  }
+  function restyle() {
+    // Google's Data layer can come up blank if cities are hidden before the map has drawn for the first time
+    // (a map that starts below the fold only starts once it scrolls into view). So changes wait for the first idle.
+    if (!S.featuresAdded) return;
+    if (!S.settled) { S.styleDue = true; return; }
+    S.map.data.setStyle(styleFn);
   }
   function markSelected() {
     if (!S.featuresAdded) return;
@@ -283,6 +294,7 @@
   function createMap() {
     if (S.map || !window.google || !google.maps || !google.maps.Map) return;
     var g = google.maps, box = $('ffr-map');
+    embedFailed(false);
     try {
       S.map = new g.Map(box, {
         center: { lat: 37.77, lng: -122.2 }, zoom: window.innerWidth < 700 ? 8 : 9, minZoom: 5, maxZoom: 15,
@@ -295,17 +307,23 @@
     S.mapReady = true; S.mapFailed = false;
     setMsg('');
     var legend = $('ffr-legend');
-    if (legend && g.ControlPosition && S.map.controls && box.offsetWidth >= 760) {
+    if (legend && !OPT.embed && g.ControlPosition && S.map.controls && box.offsetWidth >= 760) {
       legend.classList.add('ffr-legend-in');
       S.map.controls[g.ControlPosition.LEFT_BOTTOM].push(legend);
       S.legendInMap = true;
     }
-    S.map.addListener('idle', function () { hideTip(); refresh(true); });
+    S.map.addListener('idle', function () {
+      hideTip(); refresh(true);
+      if (!S.settled && !S.settling) {
+        S.settling = true;
+        window.setTimeout(function () { S.settled = true; S.styleDue = false; restyle(); markSelected(); }, 80);
+      }
+    });
     S.map.addListener('click', function () { hideTip(); });
     S.map.addListener('zoom_changed', function () {
       // show or hide the smaller cities as soon as the zoom level changes; the panel and lists follow when the map settles
       var lim = limitOf(levelAt(mapZoom()));
-      if (S.featuresAdded && lim !== S.lim) { S.lim = lim; S.map.data.setStyle(styleFn); }
+      if (S.featuresAdded && lim !== S.lim) { S.lim = lim; restyle(); }
     });
     if (S.pendingRegion != null) { goRegion(S.pendingRegion); S.pendingRegion = null; }
     addFeatures();
@@ -321,13 +339,16 @@
   function mapsFailed(why) {
     if (S.mapReady && why !== 'auth') return;
     S.mapFailed = true;
+    embedFailed(true);
     setMsg(why === 'auth'
-      ? 'Google Maps did not accept the map key for this web address, so the map cannot be shown here. The rankings below still work.'
-      : 'The map could not be loaded. The rankings below cover all of California.');
+      ? 'Google Maps did not accept the map key for this web address, so the map cannot be shown here.' + (OPT.embed ? '' : ' The rankings below still work.')
+      : 'The map could not be loaded.' + (OPT.embed ? '' : ' The rankings below cover all of California.'));
     if (why === 'auth') S.mapReady = false;
     refresh(false);
     if (S.pendingCity && S.dataReady) { var w = S.pendingCity; S.pendingCity = null; findAndGo(w); }
   }
+  // on a city page a map that cannot load leaves only its message behind, not an empty box
+  function embedFailed(on) { var m = OPT.embed ? $('ffr-mini') : null; if (m) m.classList.toggle('is-failed', on); }
   function setMsg(text) {
     var m = $('ffr-mapmsg');
     if (!m) return;
@@ -366,19 +387,30 @@
   }
 
   /* ---------- actions ---------- */
-  function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; hideTip(); refresh(false); }
+  function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; hideTip(); refresh(false); if (OPT.onPeriod) OPT.onPeriod(pi); }
   function select(key, move) {
     var before = S.sel ? S.byKey[S.sel] : null;
     S.sel = key && S.byKey[key] ? key : null;
     var now = S.sel ? S.byKey[S.sel] : null;
     // a city below the level is drawn only while it is selected
-    if (S.featuresAdded && ((before && before.size > S.lim) || (now && now.size > S.lim))) S.map.data.setStyle(styleFn);
-    if (S.sel && move && S.mapReady && S.byKey[S.sel].bb) {
+    if ((before && before.size > S.lim) || (now && now.size > S.lim)) restyle();
+    if (S.sel && move && S.mapReady && S.byKey[S.sel].bb && OPT.embed) embedView(S.byKey[S.sel]);
+    else if (S.sel && move && S.mapReady && S.byKey[S.sel].bb) {
       var bb = S.byKey[S.sel].bb, padX = Math.max(0.06, (bb[2] - bb[0]) * 0.9), padY = Math.max(0.05, (bb[3] - bb[1]) * 0.9);
       S.map.fitBounds({ west: bb[0] - padX, south: bb[1] - padY, east: bb[2] + padX, north: bb[3] + padY });
     }
     markSelected();
-    renderCard(); renderLists(); renderTable();
+    if (!OPT.embed) { renderCard(); renderLists(); renderTable(); }
+  }
+  function embedView(r) {
+    // a city page's small map: the city in the middle with its neighbors around it, set directly so it does not depend on when Google draws the map
+    var box = $('ffr-map'), w = (box && box.offsetWidth) || 600, h = (box && box.offsetHeight) || 400, bb = r.bb;
+    var padX = Math.max(0.05, (bb[2] - bb[0]) * 0.3), padY = Math.max(0.04, (bb[3] - bb[1]) * 0.3);
+    var my = function (lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); };
+    var zx = Math.log(w * 360 / (256 * (bb[2] - bb[0] + 2 * padX))) / Math.LN2;
+    var zy = Math.log(h * 2 * Math.PI / (256 * (my(bb[3] + padY) - my(bb[1] - padY)))) / Math.LN2;
+    S.map.setCenter({ lat: (bb[1] + bb[3]) / 2, lng: (bb[0] + bb[2]) / 2 });
+    S.map.setZoom(Math.max(8, Math.min(10, Math.floor(Math.min(zx, zy)))));
   }
   function findAndGo(text) {
     var q = String(text || '').trim().toLowerCase();
@@ -403,9 +435,10 @@
     if (!S.dataReady) return;
     computeView();
     var sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0] + '|' + S.lim;
-    if (S.featuresAdded && sig !== S.sig) { S.sig = sig; S.map.data.setStyle(styleFn); }
+    if (S.featuresAdded && sig !== S.sig) { S.sig = sig; restyle(); }
     if (S.featuresAdded && !fromIdle) markSelected();
-    renderButtons(); renderPop(); renderLegend(); renderCard(); renderLists(); renderTable();
+    renderLegend();
+    if (!OPT.embed) { renderButtons(); renderPop(); renderCard(); renderLists(); renderTable(); }
   }
   function renderButtons() {
     var box = $('ffr-periods');
@@ -614,8 +647,8 @@
     S.dataReady = true;
     var app = $('ffr-map-app');
     if (app) app.classList.add('is-ready');
-    wireControls();
-    try { S.pendingCity = new URLSearchParams(window.location.search).get('city'); } catch (err) { S.pendingCity = null; }
+    if (!OPT.embed) wireControls();
+    try { S.pendingCity = OPT.city || new URLSearchParams(window.location.search).get('city'); } catch (err) { S.pendingCity = OPT.city || null; }
     addFeatures();           // also opens the ?city= link once the shapes are on the map
     refresh(false);
     if (S.pendingCity && S.mapFailed) { var w = S.pendingCity; S.pendingCity = null; findAndGo(w); }
@@ -629,7 +662,7 @@
       dataLoaded();
     }
     try {
-      var want = slug(new URLSearchParams(window.location.search).get('region') || '');
+      var want = OPT.embed ? '' : slug(new URLSearchParams(window.location.search).get('region') || '');
       REGIONS.forEach(function (r, i) { if (want && slug(r[0]) === want) S.pendingRegion = i; });
     } catch (err) { S.pendingRegion = null; }
     if (window.US_METRO_CITY_DATA) done(null); else loadScript(DATA_URL, done);
@@ -639,6 +672,6 @@
     window.setTimeout(function () { if (!S.mapReady && !S.mapFailed) mapsFailed('timeout'); }, 12000);
   }
 
-  window.FFRAppreciationMap = { mapsReady: mapsReady, mapsFailed: mapsFailed, state: S };
+  window.FFRAppreciationMap = { mapsReady: mapsReady, mapsFailed: mapsFailed, state: S, setPeriod: setPeriod };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
