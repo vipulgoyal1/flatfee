@@ -1,7 +1,8 @@
 /* California home appreciation map (Flat Fee Realtor).
    Values come from assets/data/us_metro_city_data.js (the same file the US city ranking uses, so the
    monthly data refresh flows through). Boundaries come from assets/data/ca_city_shapes.js.
-   The map itself is Google Maps; this script only draws the city colors on top of it. */
+   The map itself is Google Maps; this script only draws the city colors on top of it.
+   "Cities shown" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in. */
 (function () {
   'use strict';
 
@@ -21,12 +22,22 @@
   var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
   var FILL_OPACITY = 0.68;
 
+  // "Cities shown". The data has no population figures, so like the U.S. city ranking this goes by Zillow's size rank,
+  // with the same approximate table as assets/js/us_city_rankings_flexible.js: [population level, largest size rank that still counts].
+  var POP_LEVELS = [[10000, 3179], [20000, 1894], [30000, 1329], [50000, 801], [75000, 499], [100000, 333], [150000, 179],
+    [200000, 124], [300000, 69], [500000, 38], [1000000, 9]];
+  // Auto: the further out the map is, the larger a city must be to show. [highest zoom level the step covers, population level].
+  // Closer in than the last step, every city shows.
+  var AUTO_STEPS = [[5, 50000], [6, 20000], [7, 10000]];
+  var NARROW = 600;            // a map narrower than this (a phone) shows the same area one zoom level further out
+
   // [name, west, south, east, north]
   var REGIONS = [
     ['Bay Area', -123.05, 36.95, -121.55, 38.55],
     ['Sacramento area', -121.95, 38.2, -120.85, 39.0],
     ['Central Valley', -121.6, 35.0, -118.6, 38.1],
     ['Central Coast', -122.2, 34.3, -119.4, 37.1],
+    ['Southern California', -120.7, 32.5, -115.9, 35.05],
     ['Los Angeles', -118.95, 33.65, -117.65, 34.4],
     ['Orange County', -118.15, 33.4, -117.4, 33.95],
     ['Inland Empire', -117.8, 33.4, -116.2, 34.3],
@@ -52,7 +63,8 @@
 
   var S = {
     pi: 3, sel: null, all: false,
-    rows: [], byKey: {}, mapped: [], shapes: {}, state: [],
+    pop: 'auto', level: 0, lim: Infinity, pools: {}, pendingRegion: null,
+    rows: [], byKey: {}, mapped: [], shapes: {}, state: {},
     view: [], viewIsState: true, cur: null, ordView: [], rankView: {},
     sig: '', map: null, mapReady: false, dataReady: false, featuresAdded: false, mapFailed: false, legendInMap: false, pendingCity: null
   };
@@ -82,6 +94,29 @@
     var k = (sorted.length - 1) * p, f = Math.floor(k);
     return sorted[f] + (sorted[Math.min(f + 1, sorted.length - 1)] - sorted[f]) * (k - f);
   }
+
+  /* ---------- which cities are shown ---------- */
+  function narrow() { var box = $('ffr-map'); return !!box && box.offsetWidth > 0 && box.offsetWidth < NARROW; }
+  function levelAt(zoom) {
+    // the population level in force: the visitor's own choice, or the Auto step for this zoom (0 means every city)
+    if (S.pop !== 'auto') return S.pop;
+    if (zoom == null) return 0;                          // no map: the table lists every city
+    var z = zoom + (narrow() ? 1 : 0);
+    for (var i = 0; i < AUTO_STEPS.length; i++) if (z <= AUTO_STEPS[i][0]) return AUTO_STEPS[i][1];
+    return 0;
+  }
+  function limitOf(level) {
+    for (var i = 0; level && i < POP_LEVELS.length; i++) if (POP_LEVELS[i][0] === level) return POP_LEVELS[i][1];
+    return Infinity;
+  }
+  function levelText(level) { return Number(level).toLocaleString('en-US') + '+'; }
+  function pool(level) {
+    if (!level) return S.rows;
+    if (!S.pools[level]) { var lim = limitOf(level); S.pools[level] = S.rows.filter(function (r) { return r.size <= lim; }); }
+    return S.pools[level];
+  }
+  function mapZoom() { return S.mapReady && S.map && S.map.getZoom ? S.map.getZoom() : null; }
+  function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
   /* ---------- color classes ---------- */
   function classify(vals, diverging) {
@@ -128,7 +163,7 @@
         if (!r || r.state !== 'CA') return;
         var key = r.city + '|' + r.county;
         var row = {
-          key: key, city: r.city, county: String(r.county || '').replace(/ County$/, ''), size: r.sizeRank || 1e9,
+          key: key, city: r.city, county: String(r.county || '').replace(/ County$/, ''), size: typeof r.sizeRank === 'number' ? r.sizeRank : 1e9,
           price: typeof r.typical_price === 'number' ? r.typical_price : 0,
           r: PERIODS.map(function (p) { var v = r['total_return_' + p.k]; return typeof v === 'number' && isFinite(v) ? v : null; }),
           c: PERIODS.map(function (p) { var v = r['cagr_' + p.k]; return typeof v === 'number' && isFinite(v) ? v : null; }),
@@ -150,29 +185,36 @@
     });
     S.rows = rows;
     S.mapped = rows.filter(function (r) { return !!r.bb; });
-    S.state = PERIODS.map(function (p, pi) {
-      var withVal = rows.filter(function (r) { return r.r[pi] != null; });
+  }
+  function statewide(pi, level) {
+    // statewide ranks and color classes for one period, among the cities of one population level (0 = all)
+    var k = pi + ':' + (level || 0);
+    if (!S.state[k]) {
+      var withVal = pool(level).filter(function (r) { return r.r[pi] != null; });
       var vals = withVal.map(function (r) { return r.r[pi]; });
       var neg = vals.filter(function (v) { return v < 0; }).length;
-      var div = vals.length > 0 && neg / vals.length >= 0.05;
+      // amber for falling values is decided once per period, from all cities, so the colors do not flip while zooming
+      var div = level ? statewide(pi, 0).div : vals.length > 0 && neg / vals.length >= 0.05;
       var ord = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
       var rank = {};
       ord.forEach(function (r, i) { rank[r.key] = i + 1; });
-      return { n: vals.length, div: div, cls: vals.length ? classify(vals, div) : { breaks: [0, 0, 0, 0, 0], colors: SEQ, ticks: ['', '', '', '', ''] }, rank: rank };
-    });
+      S.state[k] = { n: vals.length, div: div, cls: vals.length ? classify(vals, div) : { breaks: [0, 0, 0, 0, 0], colors: SEQ, ticks: ['', '', '', '', ''] }, rank: rank };
+    }
+    return S.state[k];
   }
 
   /* ---------- what is in view, and the scale that goes with it ---------- */
   function computeView() {
+    var pi = S.pi, level = levelAt(mapZoom()), lim = limitOf(level), st = statewide(pi, level);
     var b = S.mapReady && S.map && S.map.getBounds ? S.map.getBounds() : null;
-    if (!b) { S.view = S.rows.slice(); S.viewIsState = true; }
+    S.level = level; S.lim = lim;
+    if (!b) { S.view = pool(level).slice(); S.viewIsState = true; }
     else {
       var ne = b.getNorthEast(), sw = b.getSouthWest();
       var n = ne.lat(), e = ne.lng(), s = sw.lat(), w = sw.lng();
-      S.view = S.mapped.filter(function (r) { return r.cx >= w && r.cx <= e && r.cy >= s && r.cy <= n; });
+      S.view = S.mapped.filter(function (r) { return r.size <= lim && r.cx >= w && r.cx <= e && r.cy >= s && r.cy <= n; });
       S.viewIsState = false;
     }
-    var pi = S.pi, st = S.state[pi];
     var withVal = S.view.filter(function (r) { return r.r[pi] != null; });
     S.ordView = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
     S.rankView = {};
@@ -187,6 +229,7 @@
   /* ---------- map ---------- */
   function styleFn(feature) {
     var r = S.byKey[feature.getId()], v = r ? r.r[S.pi] : null, c = colorOf(v);
+    if (r && r.size > S.lim && r.key !== S.sel) return { visible: false };     // smaller than the level in force; a selected city always shows
     if (!c) return { fillOpacity: 0, strokeColor: '#7d7d7d', strokeWeight: 0.6, strokeOpacity: 0.7, zIndex: 1 };
     return { fillColor: c, fillOpacity: FILL_OPACITY, strokeColor: '#ffffff', strokeWeight: 0.8, strokeOpacity: 0.95, zIndex: 1 };
   }
@@ -215,7 +258,7 @@
       return { type: 'Feature', id: r.key, properties: {}, geometry: { type: 'MultiPolygon', coordinates: decode(S.shapes[r.key], P) } };
     }) };
     computeView();
-    S.sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0];
+    S.sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0] + '|' + S.lim;
     S.map.data.setStyle(styleFn);
     S.map.data.addGeoJson(fc);
     S.featuresAdded = true;
@@ -259,6 +302,12 @@
     }
     S.map.addListener('idle', function () { hideTip(); refresh(true); });
     S.map.addListener('click', function () { hideTip(); });
+    S.map.addListener('zoom_changed', function () {
+      // show or hide the smaller cities as soon as the zoom level changes; the panel and lists follow when the map settles
+      var lim = limitOf(levelAt(mapZoom()));
+      if (S.featuresAdded && lim !== S.lim) { S.lim = lim; S.map.data.setStyle(styleFn); }
+    });
+    if (S.pendingRegion != null) { goRegion(S.pendingRegion); S.pendingRegion = null; }
     addFeatures();
     refresh(false);
   }
@@ -290,12 +339,12 @@
   function showTip(r, e) {
     var tip = $('ffr-tip'), wrap = $('ffr-mapwrap');
     if (!r || !tip || !wrap) return;
-    var d = e && e.domEvent, pi = S.pi, v = r.r[pi], st = S.state[pi];
+    var d = e && e.domEvent, pi = S.pi, v = r.r[pi];
     clear(tip);
     tip.appendChild(el('div', 'ffr-tip-name', r.city));
     tip.appendChild(el('div', 'ffr-tip-val', v == null ? 'No data' : pct(v)));
     tip.appendChild(el('div', 'ffr-tip-sub', v == null ? 'for ' + PERIODS[pi].l : 'over ' + PERIODS[pi].l + (pi === 0 || r.c[pi] == null ? '' : ', ' + pct(r.c[pi]) + ' a year')));
-    if (v != null) tip.appendChild(el('div', 'ffr-tip-sub', 'Rank ' + st.rank[r.key] + ' of ' + st.n + ' in California' + (r.price ? ' · ' + shortUsd(r.price) : '')));
+    if (v != null) tip.appendChild(el('div', 'ffr-tip-sub', rankText(r, pi) + (r.price ? ' · ' + shortUsd(r.price) : '')));
     tip.hidden = false;
     var b = wrap.getBoundingClientRect(), x = b.width / 2, y = 60;
     if (d && typeof d.clientX === 'number') { x = d.clientX - b.left; y = d.clientY - b.top; }
@@ -308,11 +357,22 @@
     tip.style.top = Math.max(6, top) + 'px';
   }
   function hideTip() { var tip = $('ffr-tip'); if (tip) tip.hidden = true; }
+  function rankText(r, pi) {
+    // ranked among the cities of the level on the map; a city below that level is ranked among all cities
+    var st = statewide(pi, S.level);
+    if (S.level && st.rank[r.key]) return 'Rank ' + st.rank[r.key] + ' of ' + st.n + ' California cities of ' + levelText(S.level);
+    st = statewide(pi, 0);
+    return 'Rank ' + st.rank[r.key] + ' of ' + st.n + ' in California';
+  }
 
   /* ---------- actions ---------- */
   function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; hideTip(); refresh(false); }
   function select(key, move) {
+    var before = S.sel ? S.byKey[S.sel] : null;
     S.sel = key && S.byKey[key] ? key : null;
+    var now = S.sel ? S.byKey[S.sel] : null;
+    // a city below the level is drawn only while it is selected
+    if (S.featuresAdded && ((before && before.size > S.lim) || (now && now.size > S.lim))) S.map.data.setStyle(styleFn);
     if (S.sel && move && S.mapReady && S.byKey[S.sel].bb) {
       var bb = S.byKey[S.sel].bb, padX = Math.max(0.06, (bb[2] - bb[0]) * 0.9), padY = Math.max(0.05, (bb[3] - bb[1]) * 0.9);
       S.map.fitBounds({ west: bb[0] - padX, south: bb[1] - padY, east: bb[2] + padX, north: bb[3] + padY });
@@ -342,10 +402,10 @@
   function refresh(fromIdle) {
     if (!S.dataReady) return;
     computeView();
-    var sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0];
+    var sig = S.pi + '|' + S.cur.cls.breaks.join(',') + '|' + S.cur.cls.colors[0] + '|' + S.lim;
     if (S.featuresAdded && sig !== S.sig) { S.sig = sig; S.map.data.setStyle(styleFn); }
     if (S.featuresAdded && !fromIdle) markSelected();
-    renderButtons(); renderLegend(); renderCard(); renderLists(); renderTable();
+    renderButtons(); renderPop(); renderLegend(); renderCard(); renderLists(); renderTable();
   }
   function renderButtons() {
     var box = $('ffr-periods');
@@ -363,6 +423,11 @@
       b.setAttribute('aria-pressed', i === S.pi ? 'true' : 'false');
     });
   }
+  function renderPop() {
+    var sel = $('ffr-pop'), note = $('ffr-pop-note');
+    if (sel && sel.options.length > 1 && sel.value !== String(S.pop)) sel.value = String(S.pop);
+    if (note) note.textContent = S.pop !== 'auto' || !S.mapReady ? '' : S.level ? 'Showing cities of ' + levelText(S.level) : 'Showing every city';
+  }
   function renderLegend() {
     var box = $('ffr-legend');
     if (!box || !S.cur) return;
@@ -375,17 +440,19 @@
     S.cur.cls.ticks.forEach(function (t) { var d = el('div'); d.appendChild(el('span', null, t)); tk.appendChild(d); });
     tk.appendChild(el('div'));
     box.appendChild(tk);
-    box.appendChild(el('div', 'ffr-lg-note', S.cur.local ? 'Colors compare the ' + S.cur.n + ' cities in view.' : 'Colors compare all ' + S.cur.n + ' California cities.'));
+    box.appendChild(el('div', 'ffr-lg-note', S.cur.local ? 'Colors compare the ' + S.cur.n + ' cities in view.'
+      : 'Colors compare all ' + S.cur.n + ' California cities' + (S.level ? ' of ' + levelText(S.level) : '') + '.'));
   }
   function renderCard() {
     var box = $('ffr-card');
     if (!box) return;
     clear(box);
-    var pi = S.pi, p = PERIODS[pi], st = S.state[pi];
+    var pi = S.pi, p = PERIODS[pi];
     var r = S.sel ? S.byKey[S.sel] : S.ordView[0];
     if (!r) {
       box.appendChild(el('div', 'ffr-kicker', 'Nothing in view'));
-      box.appendChild(el('p', 'ffr-card-empty', 'No cities with ' + p.a + ' data in this part of the map. Zoom out, or jump to a region above.'));
+      box.appendChild(el('p', 'ffr-card-empty', !S.level ? 'No cities with ' + p.a + ' data in this part of the map. Zoom out, or jump to a region above.'
+        : 'No cities of ' + levelText(S.level) + ' people with ' + p.a + ' data in this part of the map. ' + (S.pop === 'auto' ? 'Zoom in and smaller cities appear.' : 'Choose a lower level under Cities shown, or move the map.')));
       return;
     }
     var v = r.r[pi];
@@ -396,7 +463,7 @@
     big.appendChild(el('div', 'ffr-card-val', v == null ? 'No data' : pct(v)));
     big.appendChild(el('div', 'ffr-card-sub', v == null ? 'for ' + p.l : 'over ' + p.l + (pi === 0 || r.c[pi] == null ? '' : ', ' + pct(r.c[pi]) + ' a year')));
     box.appendChild(big);
-    var rankLine = v == null ? 'Zillow has no ' + p.a + ' history for this city.' : 'Rank ' + st.rank[r.key] + ' of ' + st.n + ' in California';
+    var rankLine = v == null ? 'Zillow has no ' + p.a + ' history for this city.' : rankText(r, pi);
     if (v != null && !S.viewIsState && S.rankView[r.key]) rankLine += ' · ' + S.rankView[r.key] + ' of ' + S.ordView.length + ' in view';
     box.appendChild(el('div', 'ffr-card-rank', rankLine));
     var grid = el('div', 'ffr-card-grid');
@@ -465,9 +532,10 @@
     var head = $('ffr-table-head'), body = $('ffr-table-body'), sub = $('ffr-table-sub'), more = $('ffr-table-more'), title = $('ffr-table-title');
     if (!head || !body) return;
     var pi = S.pi, p = PERIODS[pi], ord = S.ordView;
-    if (title) title.textContent = S.viewIsState ? 'All California cities, ranked' : 'Cities in this view, ranked';
+    var ofLevel = S.level ? ' of ' + levelText(S.level) + ' people' : '';
+    if (title) title.textContent = S.viewIsState ? (S.level ? 'California cities of ' + levelText(S.level) + ', ranked' : 'All California cities, ranked') : 'Cities in this view, ranked';
     if (sub) {
-      sub.textContent = ord.length + (ord.length === 1 ? ' city' : ' cities and towns') + (S.viewIsState ? ' in California' : ' in the part of the map you are looking at') +
+      sub.textContent = ord.length + (ord.length === 1 ? ' city' : S.level ? ' cities' : ' cities and towns') + ofLevel + (S.viewIsState ? ' in California' : ' in the part of the map you are looking at') +
         ', ranked by ' + p.a + ' change in typical home value. Choose a period heading to re-rank' + (S.mapReady ? ', or a city to outline it on the map.' : '.') +
         (S.viewIsState ? '' : ' Move the map and this list follows.');
     }
@@ -516,7 +584,15 @@
 
   /* ---------- start ---------- */
   function wireControls() {
-    var form = $('ffr-search-form'), input = $('ffr-search'), region = $('ffr-region'), more = $('ffr-table-more'), list = $('ffr-city-list');
+    var form = $('ffr-search-form'), input = $('ffr-search'), region = $('ffr-region'), more = $('ffr-table-more'), list = $('ffr-city-list'), pop = $('ffr-pop');
+    if (pop) {
+      clear(pop);
+      [['auto', 'Auto'], ['0', 'All cities']].concat(POP_LEVELS.map(function (l) { return [String(l[0]), levelText(l[0]) + ' people']; })).forEach(function (o) {
+        var opt = el('option', null, o[1]); opt.value = o[0]; pop.appendChild(opt);
+      });
+      pop.value = String(S.pop);
+      pop.addEventListener('change', function () { S.pop = pop.value === 'auto' ? 'auto' : Number(pop.value); S.all = false; hideTip(); refresh(false); });
+    }
     if (region) {
       REGIONS.forEach(function (r, i) { var o = el('option', null, r[0]); o.value = String(i); region.appendChild(o); });
       region.addEventListener('change', function () { if (region.value !== '') goRegion(Number(region.value)); region.value = ''; });
@@ -552,6 +628,10 @@
       if (failed || !window.US_METRO_CITY_DATA) { setMsg('The city data could not be loaded. Please reload the page.'); return; }
       dataLoaded();
     }
+    try {
+      var want = slug(new URLSearchParams(window.location.search).get('region') || '');
+      REGIONS.forEach(function (r, i) { if (want && slug(r[0]) === want) S.pendingRegion = i; });
+    } catch (err) { S.pendingRegion = null; }
     if (window.US_METRO_CITY_DATA) done(null); else loadScript(DATA_URL, done);
     if (window.CA_CITY_SHAPES) done(null); else loadScript(SHAPES_URL, done);
     if (window.__ffrMapsAuthFailed) mapsFailed('auth');

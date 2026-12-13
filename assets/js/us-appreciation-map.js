@@ -3,6 +3,7 @@
    Locations: assets/data/us_city_points.js      (one point per city)
    Outlines:  assets/data/city-shapes/t_*.js     (2-degree tiles, fetched only for the area on screen)
    Zoomed out, every city is a dot. From zoom level 9 the cities on screen are drawn as outlines.
+   "Cities shown" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in.
    The base map is Google Maps; this script draws the dots and outlines on a canvas laid over it. */
 (function () {
   'use strict';
@@ -14,6 +15,15 @@
   var MAX_TILES = 40;          // outline tiles kept in memory
   var MARGIN = 0.3;            // the canvas extends this far beyond the map on every side, so short drags need no redraw
   var FILL_OPACITY = 0.68;
+
+  // "Cities shown". The data has no population figures, so like the U.S. city ranking this goes by Zillow's size rank,
+  // with the same approximate table as assets/js/us_city_rankings_flexible.js: [population level, largest size rank that still counts].
+  var POP_LEVELS = [[10000, 3179], [20000, 1894], [30000, 1329], [50000, 801], [75000, 499], [100000, 333], [150000, 179],
+    [200000, 124], [300000, 69], [500000, 38], [1000000, 9]];
+  // Auto: the further out the map is, the larger a city must be to show. [highest zoom level the step covers, population level].
+  // Closer in than the last step, every city shows.
+  var AUTO_STEPS = [[4, 100000], [5, 50000], [6, 20000], [8, 10000]];
+  var NARROW = 600;            // a map narrower than this (a phone) shows the same area one zoom level further out
 
   var PERIODS = [
     { k: '1y', s: '1 yr', l: '1 year', a: '1-year' },
@@ -34,7 +44,7 @@
     NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island',
     SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
     WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
-  var LOWER48 = { west: -124.9, south: 24.4, east: -66.8, north: 49.5 };
+  var US_CENTER = { lat: 38, lng: -96.35 };   // middle of the lower 48 states as the map draws them
 
   // California city pages on this site (file names without .html). Add a name here when a new city page goes live.
   var CITY_PAGES = ['Anaheim', 'Bakersfield', 'Berkeley', 'Chula-Vista', 'Concord', 'Cupertino', 'Dublin', 'Elk-Grove', 'Fremont', 'Fresno',
@@ -53,7 +63,8 @@
 
   var S = {
     pi: 3, sel: null, hover: null, shown: 15,
-    rows: [], byKey: {}, located: [], nat: [], stateBox: {}, tileSet: {}, tiles: {}, tileQueue: [], tileBusy: 0,
+    pop: 'auto', level: AUTO_STEPS[0][1], lim: Infinity, pools: {},
+    rows: [], byKey: {}, located: [], nat: {}, stateBox: {}, tileSet: {}, tiles: {}, tileQueue: [], tileBusy: 0,
     view: [], viewIsAll: true, viewSig: '', med: null, cur: null, ordView: [], rankView: {},
     map: null, layer: null, R: null, mapReady: false, dataReady: false, mapFailed: false, legendInMap: false, pending: null, dirty: true
   };
@@ -89,6 +100,28 @@
   function worldX(lng) { return (lng + 180) / 360 * 256; }
   function worldY(lat) { var s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256; }
   function place(r) { return r.city + ', ' + r.st; }
+
+  /* ---------- which cities are shown ---------- */
+  function narrow() { var box = $('ffr-map'); return !!box && box.offsetWidth > 0 && box.offsetWidth < NARROW; }
+  function levelAt(zoom) {
+    // the population level in force: the visitor's own choice, or the Auto step for this zoom (0 means every city)
+    if (S.pop !== 'auto') return S.pop;
+    if (zoom == null) return AUTO_STEPS[0][1];
+    var z = zoom + (narrow() ? 1 : 0);
+    for (var i = 0; i < AUTO_STEPS.length; i++) if (z <= AUTO_STEPS[i][0]) return AUTO_STEPS[i][1];
+    return 0;
+  }
+  function limitOf(level) {
+    for (var i = 0; level && i < POP_LEVELS.length; i++) if (POP_LEVELS[i][0] === level) return POP_LEVELS[i][1];
+    return Infinity;
+  }
+  function levelText(level) { return num(level) + '+'; }
+  function pool(level) {
+    if (!level) return S.rows;
+    if (!S.pools[level]) { var lim = limitOf(level); S.pools[level] = S.rows.filter(function (r) { return r.size <= lim; }); }
+    return S.pools[level];
+  }
+  function mapZoom() { return S.mapReady && S.map && S.map.getZoom ? S.map.getZoom() : null; }
 
   /* ---------- color classes ---------- */
   function classify(vals, diverging) {
@@ -168,35 +201,41 @@
     // drawn smallest first so that the larger cities end up on top
     S.located = rows.filter(function (r) { return r.lat != null; }).reverse();
   }
-  function national(pi) {
-    if (!S.nat[pi]) {
-      var withVal = S.rows.filter(function (r) { return r.r[pi] != null; });
+  function national(pi, level) {
+    // country-wide order, ranks and color classes for one period, among the cities of one population level (0 = all)
+    var k = pi + ':' + (level || 0);
+    if (!S.nat[k]) {
+      var withVal = pool(level).filter(function (r) { return r.r[pi] != null; });
       var vals = withVal.map(function (r) { return r.r[pi]; });
       var neg = vals.filter(function (v) { return v < 0; }).length;
-      var div = vals.length > 0 && neg / vals.length >= 0.05;
+      // amber for falling values is decided once per period, from all cities, so the colors do not flip while zooming
+      var div = level ? national(pi, 0).div : vals.length > 0 && neg / vals.length >= 0.05;
       var ord = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
       var rank = {};
       ord.forEach(function (r, i) { rank[r.key] = i + 1; });
-      S.nat[pi] = { n: vals.length, div: div, ord: ord, rank: rank,
+      S.nat[k] = { n: vals.length, div: div, ord: ord, rank: rank,
         cls: vals.length ? classify(vals, div) : { breaks: [0, 0, 0, 0, 0], colors: SEQ, ticks: ['', '', '', '', ''] } };
     }
-    return S.nat[pi];
+    return S.nat[k];
   }
 
   /* ---------- what is in view, and the color scale that goes with it ---------- */
   function computeView() {
-    var pi = S.pi, nat = national(pi), b = S.mapReady && S.map.getBounds ? S.map.getBounds() : null, withVal;
+    var pi = S.pi, level = levelAt(mapZoom()), lim = limitOf(level), nat = national(pi, level);
+    var b = S.mapReady && S.map.getBounds ? S.map.getBounds() : null, withVal;
+    S.level = level; S.lim = lim;
     if (!b) {
-      if (!S.viewIsAll || S.view !== S.rows) S.med = null;
-      S.view = S.rows; S.viewIsAll = true; S.ordView = nat.ord; S.rankView = nat.rank;
+      var all = pool(level);
+      if (!S.viewIsAll || S.view !== all) S.med = null;
+      S.view = all; S.viewIsAll = true; S.ordView = nat.ord; S.rankView = nat.rank;
       S.cur = { cls: nat.cls, local: false, n: nat.n };
       return;
     }
     var ne = b.getNorthEast(), sw = b.getSouthWest();
-    var n = ne.lat(), e = ne.lng(), s = sw.lat(), w = sw.lng(), sig = [n, e, s, w].join(',');
+    var n = ne.lat(), e = ne.lng(), s = sw.lat(), w = sw.lng(), sig = [n, e, s, w, lim].join(',');
     if (e < w) e += 360;
     if (sig !== S.viewSig || S.viewIsAll) {
-      S.view = S.located.filter(function (r) { var x = r.lng < w ? r.lng + 360 : r.lng; return x >= w && x <= e && r.lat >= s && r.lat <= n; });
+      S.view = S.located.filter(function (r) { if (r.size > lim) return false; var x = r.lng < w ? r.lng + 360 : r.lng; return x >= w && x <= e && r.lat >= s && r.lat <= n; });
       S.viewSig = sig; S.med = null;
     }
     S.viewIsAll = false;
@@ -268,7 +307,13 @@
   }
 
   /* ---------- drawing ---------- */
-  function dotRadius(z) { return z <= 3 ? 1.6 : z <= 4 ? 2 : z <= 5 ? 2.6 : z <= 6 ? 3.3 : z <= 7 ? 4.2 : z <= 8 ? 5 : 6; }
+  function dotRadius(z, level) {
+    var r = z <= 3 ? 1.6 : z <= 4 ? 2 : z <= 5 ? 2.6 : z <= 6 ? 3.3 : z <= 7 ? 4.2 : z <= 8 ? 5 : 6;
+    if (!level) return r;
+    // with only the larger cities on the map there is room for bigger dots
+    var roomy = level >= 300000 ? 5.5 : level >= 100000 ? 4.5 : level >= 50000 ? 4 : level >= 20000 ? 3.6 : 3.3;
+    return Math.max(r, narrow() ? roomy * 0.8 : roomy);
+  }
   function tracePolys(ctx, shape, ox, oy, sc) {
     for (var p = 0; p < shape.polys.length; p++) {
       var rings = shape.polys[p];
@@ -309,16 +354,18 @@
       c.style.width = W + 'px'; c.style.height = H + 'px';
       c.style.left = (f.left - mx) + 'px'; c.style.top = (f.top - my) + 'px';
     });
-    S.R = { zoom: f.zoom, scale: sc, ox: ox, oy: oy, W: W, H: H, mx: mx, my: my, dpr: dpr, anchor: f.nw };
+    var level = levelAt(f.zoom), lim = limitOf(level), rad = dotRadius(f.zoom, level);
+    S.R = { zoom: f.zoom, scale: sc, ox: ox, oy: oy, W: W, H: H, mx: mx, my: my, dpr: dpr, anchor: f.nw, rad: rad, lim: lim };
     S.dirty = false;
     var ctx = L.base.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (!S.dataReady || !S.cur) return;
     var pi = S.pi, shapes = f.zoom >= SHAPE_ZOOM, x0 = ox, y0 = oy, x1 = ox + W / sc, y1 = oy + H / sc;
-    var rad = dotRadius(f.zoom), dots = [], i, r, v;
+    var dots = [], i, r, v;
     for (i = 0; i < S.located.length; i++) {
       r = S.located[i];
+      if (r.size > lim && r.key !== S.sel) continue;      // smaller than the level in force; a selected city always shows
       if (shapes && r.shape) {
         var bx = r.shape.box;
         if (bx[2] < x0 || bx[0] > x1 || bx[3] < y0 || bx[1] > y1) continue;
@@ -336,7 +383,7 @@
       }
     }
     // dots: batched by color in a few size bands, so big cities still land on top without thousands of separate fills
-    var bands = 12, per = Math.ceil(dots.length / bands) || 1, ring = f.zoom >= 6;
+    var bands = 12, per = Math.ceil(dots.length / bands) || 1, ring = rad >= 3.2;
     ctx.globalAlpha = 0.9;
     for (var bnd = 0; bnd < bands; bnd++) {
       var from = bnd * per, to = Math.min(dots.length, from + per), groups = [[], [], [], [], [], []];
@@ -364,7 +411,7 @@
     var ctx = L.top.getContext('2d');
     ctx.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
     ctx.clearRect(0, 0, R.W, R.H);
-    var shapes = R.zoom >= SHAPE_ZOOM, rad = dotRadius(R.zoom);
+    var shapes = R.zoom >= SHAPE_ZOOM, rad = R.rad;
     [[S.hover, 2], [S.sel, 3]].forEach(function (it) {
       var r = it[0] && S.byKey[it[0]];
       if (!r || r.lat == null || (it[1] === 2 && it[0] === S.sel)) return;
@@ -402,12 +449,16 @@
   }
   function hitTest(latLng) {
     if (!S.dataReady || !latLng) return null;
-    var z = S.map.getZoom(), sc = S.R && S.R.zoom === z ? S.R.scale : Math.pow(2, z);
+    var z = S.map.getZoom(), cur = S.R && S.R.zoom === z ? S.R : null, sc = cur ? cur.scale : Math.pow(2, z);
+    var lim = cur ? cur.lim : limitOf(levelAt(z)), rad = cur ? cur.rad : dotRadius(z, levelAt(z));
     var wx = worldX(latLng.lng()), wy = worldY(latLng.lat()), pi = S.pi, shapes = z >= SHAPE_ZOOM;
-    var reach = (dotRadius(z) + 3) / sc, on = (dotRadius(z) + 0.5) / sc, best = null, bd = reach * reach, top = null, i, r;
+    var reach = (rad + 3) / sc, on = (rad + 0.5) / sc, best = null, bd = reach * reach, top = null, i, r;
+    var list = S.view, picked = S.sel ? S.byKey[S.sel] : null;
+    if (picked && picked.lat != null && picked.size > lim) list = list.concat([picked]);     // drawn although below the level
     on = on * on;
-    for (i = S.view.length - 1; i >= 0; i--) {
-      r = S.view[i];
+    for (i = list.length - 1; i >= 0; i--) {
+      r = list[i];
+      if (r.size > lim && r !== picked) continue;
       if (shapes && r.shape) continue;
       if (r.r[pi] == null) continue;
       var dx = r.wx - wx, dy = r.wy - wy, d = dx * dx + dy * dy;
@@ -418,7 +469,7 @@
     if (best || !shapes) return best;
     for (i = S.located.length - 1; i >= 0; i--) {
       r = S.located[i];
-      if (!r.shape) continue;
+      if (!r.shape || (r.size > lim && r !== picked)) continue;
       var bx = r.shape.box;
       if (wx < bx[0] || wx > bx[2] || wy < bx[1] || wy > bx[3]) continue;
       if (inShape(r.shape, wx, wy)) return r;
@@ -432,10 +483,11 @@
     var g = google.maps, box = $('ffr-map');
     try {
       S.map = new g.Map(box, {
-        center: { lat: 39.5, lng: -98.35 }, zoom: window.innerWidth < 700 ? 3 : 4, minZoom: 3, maxZoom: 15,
+        center: US_CENTER, zoom: countryZoom(), minZoom: 3, maxZoom: 15,
         mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false,
         zoomControl: true, cameraControl: false,
-        restriction: { latLngBounds: { north: 72, south: 14, west: -179, east: -50 }, strictBounds: false },
+        // the box is centered on the lower 48: when the map is zoomed out further than the box, Google settles on the middle of it
+        restriction: { latLngBounds: { north: 74, south: -28, west: -179, east: -13.7 }, strictBounds: false },
         styles: MAP_STYLE
       });
       var Layer = function () {};
@@ -519,14 +571,14 @@
   function showTip(r, e) {
     var tip = $('ffr-tip'), wrap = $('ffr-mapwrap');
     if (!r || !tip || !wrap) return;
-    var d = e && e.domEvent, pi = S.pi, v = r.r[pi], nat = national(pi);
-    if (tip.getAttribute('data-k') !== r.key + '|' + pi) {
+    var d = e && e.domEvent, pi = S.pi, v = r.r[pi], tk = r.key + '|' + pi + '|' + S.level;
+    if (tip.getAttribute('data-k') !== tk) {
       clear(tip);
       tip.appendChild(el('div', 'ffr-tip-name', place(r)));
       tip.appendChild(el('div', 'ffr-tip-val', v == null ? 'No data' : pct(v)));
       tip.appendChild(el('div', 'ffr-tip-sub', v == null ? 'for ' + PERIODS[pi].l : 'over ' + PERIODS[pi].l + (pi === 0 || r.c[pi] == null ? '' : ', ' + pct(r.c[pi]) + ' a year')));
-      if (v != null) tip.appendChild(el('div', 'ffr-tip-sub', 'Rank ' + num(nat.rank[r.key]) + ' of ' + num(nat.n) + ' in the U.S.' + (r.price ? ' · ' + shortUsd(r.price) : '')));
-      tip.setAttribute('data-k', r.key + '|' + pi);
+      if (v != null) tip.appendChild(el('div', 'ffr-tip-sub', rankText(r, pi) + (r.price ? ' · ' + shortUsd(r.price) : '')));
+      tip.setAttribute('data-k', tk);
     }
     tip.hidden = false;
     var b = wrap.getBoundingClientRect(), x = b.width / 2, y = 60;
@@ -540,6 +592,13 @@
     tip.style.top = Math.max(6, top) + 'px';
   }
   function hideTip() { var tip = $('ffr-tip'); if (tip) tip.hidden = true; }
+  function rankText(r, pi) {
+    // ranked among the cities of the level on the map; a city below that level is ranked among all cities
+    var nat = national(pi, S.level);
+    if (S.level && nat.rank[r.key]) return 'Rank ' + num(nat.rank[r.key]) + ' of ' + num(nat.n) + ' U.S. cities of ' + levelText(S.level);
+    nat = national(pi, 0);
+    return 'Rank ' + num(nat.rank[r.key]) + ' of ' + num(nat.n) + ' in the U.S.';
+  }
 
   /* ---------- actions ---------- */
   function setPeriod(pi) { if (pi === S.pi) return; S.pi = pi; hideTip(); refresh(false); }
@@ -555,8 +614,11 @@
     }
   }
   function select(key, move) {
+    var before = S.sel ? S.byKey[S.sel] : null;
     S.sel = key && S.byKey[key] ? key : null;
-    if (S.sel && move) goTo(S.byKey[S.sel]);
+    var now = S.sel ? S.byKey[S.sel] : null, lim = S.R ? S.R.lim : S.lim;
+    if (S.sel && move) goTo(now);
+    if ((before && before.size > lim) || (now && now.size > lim)) { S.dirty = true; redraw(); }
     renderTop();
     renderCard(); renderLists(); renderTable();
   }
@@ -590,7 +652,7 @@
   function goState(st) {
     var b = S.stateBox[st];
     if (!S.mapReady) return;
-    if (st === 'US') { S.map.fitBounds(LOWER48); return; }
+    if (st === 'US') { showCountry(); return; }
     if (!b) return;
     var px = Math.max(0.3, (b[2] - b[0]) * 0.06), py = Math.max(0.3, (b[3] - b[1]) * 0.06);
     S.map.fitBounds({ west: b[0] - px, south: b[1] - py, east: b[2] + px, north: b[3] + py });
@@ -601,8 +663,14 @@
     if (want && want.city && findAndGo(want.city)) return;
     if (!S.mapReady) return;
     if (want && want.state && S.stateBox[want.state]) { goState(want.state); return; }
-    S.map.fitBounds(LOWER48);
+    showCountry();
   }
+  function countryZoom() {
+    // the lower 48 need about 600px of width at zoom level 4; narrower maps (phones) step out one level
+    var box = $('ffr-map'), w = box && box.offsetWidth ? box.offsetWidth : window.innerWidth;
+    return w >= NARROW ? 4 : 3;
+  }
+  function showCountry() { S.map.setZoom(countryZoom()); S.map.setCenter(US_CENTER); }
 
   /* ---------- rendering of the page parts ---------- */
   function refresh(fromIdle) {
@@ -610,7 +678,7 @@
     var t0 = window.performance && performance.now ? performance.now() : 0;
     computeView();
     if (S.mapReady) { wantTiles(); S.dirty = true; redraw(); }
-    renderButtons(); renderLegend(); renderCard(); renderLists(); renderTable();
+    renderButtons(); renderPop(); renderLegend(); renderCard(); renderLists(); renderTable();
     S.refreshMs = t0 ? Math.round(performance.now() - t0) : 0;
   }
   function renderButtons() {
@@ -629,6 +697,11 @@
       b.setAttribute('aria-pressed', i === S.pi ? 'true' : 'false');
     });
   }
+  function renderPop() {
+    var sel = $('ffr-pop'), note = $('ffr-pop-note');
+    if (sel && sel.options.length > 1 && sel.value !== String(S.pop)) sel.value = String(S.pop);
+    if (note) note.textContent = S.pop !== 'auto' ? '' : S.level ? 'Showing cities of ' + levelText(S.level) : 'Showing every city';
+  }
   function renderLegend() {
     var box = $('ffr-legend');
     if (!box || !S.cur) return;
@@ -641,18 +714,20 @@
     S.cur.cls.ticks.forEach(function (t) { var d = el('div'); d.appendChild(el('span', null, t)); tk.appendChild(d); });
     tk.appendChild(el('div'));
     box.appendChild(tk);
-    box.appendChild(el('div', 'ffr-lg-note', S.cur.local ? 'Colors compare the ' + num(S.cur.n) + ' cities in view.' : 'Colors compare all ' + num(S.cur.n) + ' cities in the data.'));
+    box.appendChild(el('div', 'ffr-lg-note', S.cur.local ? 'Colors compare the ' + num(S.cur.n) + ' cities in view.'
+      : S.level ? 'Colors compare all ' + num(S.cur.n) + ' U.S. cities of ' + levelText(S.level) + '.' : 'Colors compare all ' + num(S.cur.n) + ' cities in the data.'));
   }
   function renderCard() {
     var box = $('ffr-card');
     if (!box) return;
     clear(box);
-    var pi = S.pi, p = PERIODS[pi], nat = national(pi);
+    var pi = S.pi, p = PERIODS[pi], ofLevel = S.level ? ' of ' + levelText(S.level) + ' people' : '';
     var r = S.sel ? S.byKey[S.sel] : null;
     if (!r) {
       if (!S.ordView.length) {
         box.appendChild(el('div', 'ffr-kicker', 'Nothing in view'));
-        box.appendChild(el('p', 'ffr-card-empty', 'No cities with ' + p.a + ' data in this part of the map. Zoom out, or jump to a state above.'));
+        box.appendChild(el('p', 'ffr-card-empty', !S.level ? 'No cities with ' + p.a + ' data in this part of the map. Zoom out, or jump to a state above.'
+          : 'No cities' + ofLevel + ' with ' + p.a + ' data in this part of the map. ' + (S.pop === 'auto' ? 'Zoom in and smaller cities appear.' : 'Choose a lower level under Cities shown, or move the map.')));
         return;
       }
       var med = S.med || (S.med = PERIODS.map(function (q, j) {
@@ -664,7 +739,7 @@
       var count = S.ordView.length;
       box.appendChild(el('div', 'ffr-kicker', S.viewIsAll ? 'Across the U.S.' : 'In this view'));
       box.appendChild(el('h2', 'ffr-card-name', num(count) + (count === 1 ? ' city' : ' cities')));
-      box.appendChild(el('div', 'ffr-card-county', 'with ' + p.a + ' data' + (S.viewIsAll ? '' : ' in the part of the map you are looking at')));
+      box.appendChild(el('div', 'ffr-card-county', (ofLevel ? ofLevel.slice(1) + ', ' : '') + 'with ' + p.a + ' data' + (S.viewIsAll ? '' : ' in the part of the map you are looking at')));
       var bigm = el('div', 'ffr-card-big');
       bigm.appendChild(el('div', 'ffr-card-val', pct(med[pi])));
       bigm.appendChild(el('div', 'ffr-card-sub', count === 1 ? 'over ' + p.l : 'median change over ' + p.l));
@@ -691,7 +766,7 @@
     big.appendChild(el('div', 'ffr-card-val', v == null ? 'No data' : pct(v)));
     big.appendChild(el('div', 'ffr-card-sub', v == null ? 'for ' + p.l : 'over ' + p.l + (pi === 0 || r.c[pi] == null ? '' : ', ' + pct(r.c[pi]) + ' a year')));
     box.appendChild(big);
-    var rankLine = v == null ? 'Zillow has no ' + p.a + ' history for this city.' : 'Rank ' + num(nat.rank[r.key]) + ' of ' + num(nat.n) + ' in the U.S.';
+    var rankLine = v == null ? 'Zillow has no ' + p.a + ' history for this city.' : rankText(r, pi);
     if (v != null && !S.viewIsAll && S.rankView[r.key]) rankLine += ' · ' + num(S.rankView[r.key]) + ' of ' + num(S.ordView.length) + ' in view';
     box.appendChild(el('div', 'ffr-card-rank', rankLine));
     var grid = el('div', 'ffr-card-grid');
@@ -761,9 +836,10 @@
     var head = $('ffr-table-head'), body = $('ffr-table-body'), sub = $('ffr-table-sub'), more = $('ffr-table-more'), less = $('ffr-table-less'), title = $('ffr-table-title');
     if (!head || !body) return;
     var pi = S.pi, p = PERIODS[pi], ord = S.ordView;
-    if (title) title.textContent = S.viewIsAll ? 'All U.S. cities, ranked' : 'Cities in this view, ranked';
+    var ofLevel = S.level ? ' of ' + levelText(S.level) + ' people' : '';
+    if (title) title.textContent = S.viewIsAll ? (S.level ? 'U.S. cities of ' + levelText(S.level) + ', ranked' : 'All U.S. cities, ranked') : 'Cities in this view, ranked';
     if (sub) {
-      sub.textContent = num(ord.length) + (ord.length === 1 ? ' city' : ' cities and towns') + (S.viewIsAll ? ' across the country' : ' in the part of the map you are looking at') +
+      sub.textContent = num(ord.length) + (ord.length === 1 ? ' city' : S.level ? ' cities' : ' cities and towns') + ofLevel + (S.viewIsAll ? ' across the country' : ' in the part of the map you are looking at') +
         ', ranked by ' + p.a + ' change in typical home value. Choose a period heading to re-rank' + (S.mapReady ? ', or a city to mark it on the map.' : '.') +
         (S.viewIsAll ? '' : ' Move the map and this list follows.');
     }
@@ -842,7 +918,15 @@
 
   /* ---------- start ---------- */
   function wireControls() {
-    var form = $('ffr-search-form'), input = $('ffr-search'), region = $('ffr-region'), more = $('ffr-table-more'), less = $('ffr-table-less');
+    var form = $('ffr-search-form'), input = $('ffr-search'), region = $('ffr-region'), more = $('ffr-table-more'), less = $('ffr-table-less'), pop = $('ffr-pop');
+    if (pop) {
+      clear(pop);
+      [['auto', 'Auto'], ['0', 'All cities']].concat(POP_LEVELS.map(function (l) { return [String(l[0]), levelText(l[0]) + ' people']; })).forEach(function (o) {
+        var opt = el('option', null, o[1]); opt.value = o[0]; pop.appendChild(opt);
+      });
+      pop.value = String(S.pop);
+      pop.addEventListener('change', function () { S.pop = pop.value === 'auto' ? 'auto' : Number(pop.value); S.shown = 15; hideTip(); refresh(false); });
+    }
     if (region) {
       var o0 = el('option', null, 'Whole country'); o0.value = 'US'; region.appendChild(o0);
       Object.keys(STATES).sort(function (a, b) { return STATES[a] < STATES[b] ? -1 : 1; }).forEach(function (st) {

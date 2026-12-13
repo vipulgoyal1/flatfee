@@ -212,10 +212,6 @@
 .sf-rankings-section h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 700; color: #1b1b1b; line-height: 1.2; margin-bottom: 0.8rem; }
 .rankings-accent-line { width: 48px; height: 4px; background: #d4a853; border-radius: 2px; }
 .ranking-sub { font-family: 'DM Sans', sans-serif; font-size: 0.97rem; color: #555; line-height: 1.8; margin-bottom: 1.4rem; }
-.ranking-tip-badge { display: flex; align-items: flex-start; gap: 12px; background: #fdf8f0; border: 1px solid #e8d8a0; border-left: 4px solid #d4a853; border-radius: 0 8px 8px 0; padding: 13px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: #555; line-height: 1.6; }
-.ranking-tip-icon { color: #936d1c; font-size: 1.15rem; flex-shrink: 0; margin-top: 1px; }
-.ranking-tip-badge a { color: #2c5364; font-weight: 600; text-decoration: none; }
-.ranking-tip-badge a:hover { color: #2f6e65; }
 
 /* ---- California appreciation map ---- */
 .ffr-app, .ffr-tablesec, .ffr-about { background: #ffffff; font-family: 'DM Sans', sans-serif; color: #1b1b1b; }
@@ -228,13 +224,14 @@
 #ffr-periods { display: flex; flex-wrap: wrap; gap: 8px; }
 .ffr-pbtn { height: 44px; padding: 0 18px; border: 1px solid #cfcabd; border-radius: 999px; background: #ffffff; color: #1b1b1b; font-size: 15px; font-weight: 600; cursor: pointer; }
 .ffr-pbtn.is-on { background: #1b1b1b; border-color: #1b1b1b; color: #ffffff; }
-#ffr-search, #ffr-region { height: 44px; padding: 0 14px; border: 1px solid #cfcabd; border-radius: 10px; background: #ffffff; color: #1b1b1b; font-size: 15px; }
+#ffr-search, #ffr-region, #ffr-pop { height: 44px; padding: 0 14px; border: 1px solid #cfcabd; border-radius: 10px; background: #ffffff; color: #1b1b1b; font-size: 15px; }
 #ffr-search { width: 190px; }
 .ffr-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; box-sizing: border-box; }
 .ffr-btn-solid { background: #2f6e65; border: 1px solid #2f6e65; color: #ffffff; }
 .ffr-btn-solid:hover { background: #265a52; color: #ffffff; }
 .ffr-btn-line { background: #ffffff; border: 1px solid #232323; color: #232323; }
 .ffr-btn-line:hover { background: #f5f2ea; color: #232323; }
+.ffr-ctl-note { font-size: 13px; color: #6b6b6b; }
 .ffr-note { font-size: 14px; color: #8a4b00; margin-bottom: 8px; }
 .ffr-note:empty { display: none; }
 .ffr-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
@@ -422,11 +419,7 @@
         <div class="rankings-accent-line"></div>
       </div>
       <div class="col-lg-7">
-        <p class="ranking-sub">Where have home values grown the most? Every dot is a city, colored by the change in its typical home value. Drag and zoom to any state or metro area, and the dots become city outlines as you get closer. We cover nearly 17,000 cities and towns over 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
-        <div class="ranking-tip-badge">
-          <span class="ranking-tip-icon">&#9432;</span>
-          <span>Prefer a table? The <a href="Appreciation-Rankings-Hub.html">Appreciation Rankings Hub</a> has sortable rankings. Buying in California? The <a href="California-Appreciation-Map.html">California map</a> opens on the Bay Area.</span>
-        </div>
+        <p class="ranking-sub">Where have home values grown the most? Every dot is a city, colored by the change in its typical home value. The larger cities show first; zoom in to any state or metro area and smaller cities appear, then city outlines. We cover nearly 17,000 cities and towns over 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
       </div>
     </div>
   </div>
@@ -451,6 +444,11 @@
         <label class="ffr-ctl-label" for="ffr-region">Jump to</label>
         <select id="ffr-region"><option value="">Choose a state</option></select>
       </div>
+      <div class="ffr-ctl-group">
+        <label class="ffr-ctl-label" for="ffr-pop">Cities shown</label>
+        <select id="ffr-pop"><option value="auto">Auto</option></select>
+        <span class="ffr-ctl-note" id="ffr-pop-note" aria-live="polite"></span>
+      </div>
     </div>
     <div class="ffr-note" id="ffr-search-note" aria-live="polite"></div>
 
@@ -462,7 +460,7 @@
         </div>
         <div class="ffr-mapmsg" id="ffr-mapmsg" hidden></div>
         <div class="ffr-legend" id="ffr-legend"></div>
-        <p class="ffr-hint">Each dot is a city; zoom in and the dots become city outlines. Drag the map to move, and use the + and &minus; buttons or pinch to zoom. On a computer, hold Ctrl (&#8984; on a Mac) while scrolling to zoom. Select a city for its numbers.</p>
+        <p class="ffr-hint">Each dot is a city. Zoom in and smaller cities appear, then city outlines. Drag the map to move, and use the + and &minus; buttons or pinch to zoom. On a computer, hold Ctrl (&#8984; on a Mac) while scrolling to zoom. Select a city for its numbers.</p>
       </div>
       <aside class="ffr-side">
         <section class="ffr-card" id="ffr-card" aria-live="polite"><p class="ffr-card-empty">Loading city data&hellip;</p></section>
@@ -492,6 +490,7 @@
     <h2 class="ffr-h2">How to read this map</h2>
     <p>Zoomed out, each dot is one city or town. Its color shows how much the typical home value changed over the period you picked: darker teal means faster growth, and amber means values fell. Zoom in and the cities on screen are drawn with their boundaries. The numbers are total change over the whole period, with the yearly rate shown next to them.</p>
     <p>The colors compare the cities you are looking at, so every region shows its own leaders and laggards. Zoom out to compare regions with each other.</p>
+    <p>Zoomed out, the map shows only the larger cities, and smaller ones appear as you zoom in. Figures for small places rest on fewer home sales and are less steady. To hold the map at one size of city, change Cities shown from Auto. The population levels are approximate: they follow Zillow's ranking of cities by size, not a census count. Buying in California? The <a href="California-Appreciation-Map.html">California map</a> opens on the Bay Area.</p>
     <p class="ffr-source">Source: Zillow Home Value Index for single-family homes. City and township boundaries: U.S. Census Bureau, 2022. About 1,500 smaller communities have no Census boundary and stay as dots at every zoom level; their locations come from the open US Cities Database. Cashback figures are shown for California, where we work, and are estimates based on a 2.5% buyer-agent commission and our flat fee.</p>
   </div>
 </section>
@@ -601,7 +600,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
   window.ffrMapsReady = function () { window.__ffrMapsReady = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsReady(); };
   window.gm_authFailure = function () { window.__ffrMapsAuthFailed = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsFailed('auth'); };
 </script>
-<script src="assets/js/us-appreciation-map.js?v=1" defer></script>
+<script src="assets/js/us-appreciation-map.js?v=3" defer></script>
 <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD81IOrhUrp-0W_tG9TlbvvRPbfWk6qsHY&v=weekly&loading=async&callback=ffrMapsReady"></script>
 
  </body>
