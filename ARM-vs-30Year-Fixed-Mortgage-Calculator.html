@@ -417,7 +417,7 @@ body { font-family: 'DM Sans', 'Lexend', sans-serif; }
           <a href="index.html"><img src="assets/images/logo-ffr-2-337x337.png" alt="Flat Fee Realtor"></a>
         </span>
       </div>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <div class="hamburger"><span></span><span></span><span></span><span></span></div>
       </button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -868,73 +868,79 @@ function getMonthlyPayment(principal, monthlyRate, termMonths) {
 }
 
 /*
- * ARM with prepayment (matches Excel methodology):
- * During intro period, pay the Fixed payment amount — extra goes to ARM principal.
- * After intro, ARM resets and pays the recalculated payment on the reduced balance.
+ * Both loans get the same payment every month: the larger of the two required payments.
+ * Whichever loan needs less puts the difference toward its own principal.
+ *   - During the ARM intro period that is normally the ARM (Fixed - ARM required goes to ARM principal).
+ *   - After the reset it is normally the Fixed loan (ARM required - Fixed goes to Fixed principal).
+ * This is assumption 1 on the page ("Basic premise"). With equal payments, the loan that pays
+ * less interest over the holding period is simply the cheaper loan.
+ * Returns the interest paid on each loan over the holding period.
  */
-function calcArmInterest(loanAmt, introRatePct, postRatePct, fixedRatePct, introPeriodYrs, holdYrs) {
-  var TERM_MO   = 360;
-  var introMo   = Math.round(introPeriodYrs * 12);
-  var holdMo    = Math.min(Math.round(holdYrs * 12), TERM_MO);
-  var r_intro   = introRatePct / 100 / 12;
-  var r_post    = postRatePct  / 100 / 12;
-  var pmt_fixed = getMonthlyPayment(loanAmt, fixedRatePct / 100 / 12, TERM_MO);
+function simulateLoans(loanAmt, introRatePct, postRatePct, fixedRatePct, introPeriodYrs, holdYrs) {
+  var TERM_MO  = 360;
+  var introMo  = Math.round(introPeriodYrs * 12);
+  var holdMo   = Math.min(Math.round(holdYrs * 12), TERM_MO);
+  var rIntro   = introRatePct / 100 / 12;
+  var rPost    = postRatePct  / 100 / 12;
+  var rFixed   = fixedRatePct / 100 / 12;
+  var reqFixed = getMonthlyPayment(loanAmt, rFixed, TERM_MO);
+  var reqArm   = getMonthlyPayment(loanAmt, rIntro, TERM_MO);
 
-  var bal = loanAmt, totalInt = 0, pmt_post = 0;
+  var balArm = loanAmt, balFixed = loanAmt, intArm = 0, intFixed = 0;
 
   for (var m = 1; m <= holdMo; m++) {
+    // The ARM resets: its required payment is recalculated on what is still owed, over the remaining term
     if (m === introMo + 1 && introMo < TERM_MO) {
-      pmt_post = getMonthlyPayment(bal, r_post, TERM_MO - introMo);
+      reqArm = getMonthlyPayment(balArm, rPost, TERM_MO - introMo);
     }
-    var rate = (m <= introMo) ? r_intro : r_post;
-    // During intro: pay Fixed pmt (prepays principal); after intro: pay ARM reset pmt
-    var pmt  = (m <= introMo) ? pmt_fixed : pmt_post;
-    var interest  = bal * rate;
-    var principal = Math.min(pmt - interest, bal);
-    totalInt += interest;
-    bal -= principal;
-    if (bal <= 0) break;
+    var pay = Math.max(balArm > 0 ? reqArm : 0, balFixed > 0 ? reqFixed : 0);
+
+    if (balArm > 0) {
+      var iArm = balArm * ((m <= introMo) ? rIntro : rPost);
+      intArm += iArm;
+      balArm -= Math.min(pay - iArm, balArm);
+    }
+    if (balFixed > 0) {
+      var iFixed = balFixed * rFixed;
+      intFixed += iFixed;
+      balFixed -= Math.min(pay - iFixed, balFixed);
+    }
+    if (balArm <= 0 && balFixed <= 0) break;
   }
-  return totalInt;
+  return { arm: intArm, fixed: intFixed };
 }
 
-function calcFixedInterest(loanAmt, fixedRatePct, holdYrs) {
-  var TERM_MO = 360;
-  var holdMo  = Math.min(Math.round(holdYrs * 12), TERM_MO);
-  var r       = fixedRatePct / 100 / 12;
-  var pmt     = getMonthlyPayment(loanAmt, r, TERM_MO);
-  var totalInt = 0;
-  var bal      = loanAmt;
-
-  for (var m = 1; m <= holdMo; m++) {
-    var interest  = bal * r;
-    var principal = Math.min(pmt - interest, bal);
-    totalInt += interest;
-    bal -= principal;
-    if (bal <= 0) break;
-  }
-  return { totalInterest: totalInt, payment: pmt };
-}
-
-/* Binary-search for break-even post-intro rate */
+/*
+ * Which loan is cheaper over the holding period, or the post-intro rate at which they cost the same.
+ * Returns one of:
+ *   { kind: 'noReset', winner: 'arm' | 'fixed' | 'tie' }   holding period ends before the ARM resets
+ *   { kind: 'armAlways' }                                  ARM is cheaper even at a 20% post-intro rate
+ *   { kind: 'fixedAlways' }                                Fixed is cheaper even at a 0% post-intro rate
+ *   { kind: 'rate', rate: x }                              ARM is cheaper below x, Fixed above it
+ */
 function findBreakEven(loanAmt, introRatePct, fixedRatePct, introPeriodYrs, holdYrs) {
-  if (holdYrs <= introPeriodYrs) return null; // post-intro never applies → ARM always wins
+  var CENT = 0.005; // totals closer than half a cent count as equal
+  function gap(postRatePct) {
+    var r = simulateLoans(loanAmt, introRatePct, postRatePct, fixedRatePct, introPeriodYrs, holdYrs);
+    return r.arm - r.fixed; // below zero: the ARM pays less interest
+  }
 
-  var fixedInt = calcFixedInterest(loanAmt, fixedRatePct, holdYrs).totalInterest;
+  if (holdYrs <= introPeriodYrs) {
+    // The post-intro rate never applies, so the two loans are compared on the intro rate alone
+    var g = gap(introRatePct);
+    return { kind: 'noReset', winner: Math.abs(g) < CENT ? 'tie' : (g < 0 ? 'arm' : 'fixed') };
+  }
 
-  var armAtHigh = calcArmInterest(loanAmt, introRatePct, 20, fixedRatePct, introPeriodYrs, holdYrs);
-  if (armAtHigh < fixedInt) return null; // ARM wins at any rate
-
-  var armAtLow = calcArmInterest(loanAmt, introRatePct, 0, fixedRatePct, introPeriodYrs, holdYrs);
-  if (armAtLow >= fixedInt) return 0; // Fixed always wins
+  if (gap(20) < 0)  return { kind: 'armAlways' };
+  if (gap(0) >= 0)  return { kind: 'fixedAlways' };
 
   var lo = 0, hi = 20;
   for (var i = 0; i < 80; i++) {
     var mid = (lo + hi) / 2;
-    if (calcArmInterest(loanAmt, introRatePct, mid, fixedRatePct, introPeriodYrs, holdYrs) < fixedInt) lo = mid;
+    if (gap(mid) < 0) lo = mid;
     else hi = mid;
   }
-  return (lo + hi) / 2;
+  return { kind: 'rate', rate: (lo + hi) / 2 };
 }
 
 
@@ -946,29 +952,61 @@ function armCalc() {
   var fixedRate   = parseFloat(document.getElementById('fixedRate').value) || 0;
   var holdPeriod  = parseFloat(document.getElementById('holdPeriod').value) || 10;
 
-  var beRate = findBreakEven(loanAmt, armIntro, fixedRate, introPeriod, holdPeriod);
-  var delta  = (beRate !== null) ? beRate - armIntro : null;
+  var res = findBreakEven(loanAmt, armIntro, fixedRate, introPeriod, holdPeriod);
+
+  function set(id, text) { document.getElementById(id).textContent = text; }
+  var deltaLabel = document.getElementById('be_delta').parentNode.querySelector('.rbn-label');
+  var labelText  = 'Rate Increase Needed (Δ)';
 
   /* ---- Result banner ---- */
-  if (beRate === null) {
-    document.getElementById('be_rate').textContent  = 'Any Rate';
-    document.getElementById('be_delta').textContent = '—';
-    if (holdPeriod <= introPeriod) {
-      document.getElementById('be_rate_sub').textContent  = 'ARM wins — rate reset never applies';
-      document.getElementById('be_delta_sub').textContent = 'holding period ≤ intro period';
-      document.getElementById('be_verdict').textContent   = '✓ Holding period (' + holdPeriod + ' yrs) ≤ ARM intro period (' + introPeriod + ' yrs). The rate reset never occurs — ARM wins at any post-intro rate.';
+  if (res.kind === 'noReset') {
+    var span = 'Holding period (' + holdPeriod + ' yrs) ≤ ARM intro period (' + introPeriod + ' yrs)';
+    set('be_delta', '—');
+    set('be_delta_sub', 'holding period ≤ intro period');
+    if (res.winner === 'arm') {
+      set('be_rate', 'Any Rate');
+      set('be_rate_sub', 'ARM wins — rate reset never applies');
+      set('be_verdict', '✓ ' + span + '. The rate reset never occurs — ARM wins at any post-intro rate.');
+    } else if (res.winner === 'tie') {
+      set('be_rate', 'Tie');
+      set('be_rate_sub', 'Same cost — rate reset never applies');
+      set('be_verdict', span + ', and both loans charge ' + fixedRate + '%. The rate reset never occurs, so the two loans cost the same.');
     } else {
-      document.getElementById('be_rate_sub').textContent  = 'ARM wins at any post-intro rate';
-      document.getElementById('be_delta_sub').textContent = 'ARM savings are too large to overcome';
-      document.getElementById('be_verdict').textContent   = '✓ ARM wins even if the post-intro rate reaches 20%. The prepayment advantage during the ' + introPeriod + '-year intro period is large enough that Fixed cannot catch up in the remaining ' + (holdPeriod - introPeriod) + ' year(s).';
+      set('be_rate', 'None');
+      set('be_rate_sub', 'Fixed wins — rate reset never applies');
+      set('be_verdict', span + ', and the ' + armIntro + '% ARM intro rate is higher than the ' + fixedRate + '% fixed rate. The rate reset never occurs — Fixed wins.');
     }
+  } else if (res.kind === 'armAlways') {
+    set('be_rate', 'Any Rate');
+    set('be_delta', '—');
+    set('be_rate_sub', 'ARM wins at any post-intro rate');
+    set('be_delta_sub', 'ARM savings are too large to overcome');
+    set('be_verdict', '✓ ARM wins even if the post-intro rate reaches 20%. The prepayment advantage during the ' + introPeriod + '-year intro period is large enough that Fixed cannot catch up in the remaining ' + (holdPeriod - introPeriod) + ' year(s).');
+  } else if (res.kind === 'fixedAlways') {
+    set('be_rate', 'None');
+    set('be_delta', '—');
+    set('be_rate_sub', 'Fixed wins at any post-intro rate');
+    set('be_delta_sub', 'ARM costs too much during the intro period');
+    set('be_verdict', 'Fixed wins even if the post-intro rate drops to 0%. The ARM costs more during the ' + introPeriod + '-year intro period than it can win back in the remaining ' + (holdPeriod - introPeriod) + ' year(s).');
   } else {
-    document.getElementById('be_rate').textContent      = pctFmt(beRate);
-    document.getElementById('be_delta').textContent     = '+' + pctFmt(delta);
-    document.getElementById('be_rate_sub').textContent  = 'ARM wins if post-intro rate stays below this';
-    document.getElementById('be_delta_sub').textContent = 'above the ' + armIntro + '% ARM intro rate';
-    document.getElementById('be_verdict').textContent   = 'ARM is cheaper as long as the post-intro rate stays below ' + pctFmt(beRate) + '. That requires rates to rise more than ' + pctFmt(delta) + ' above today\'s ' + armIntro + '% ARM intro rate.';
+    var beRate = res.rate;
+    var delta  = Math.round((beRate - armIntro) * 100) / 100;
+    set('be_rate', pctFmt(beRate));
+    if (delta >= 0) {
+      set('be_delta', '+' + pctFmt(delta + 0)); // "+ 0" turns a rounded -0 into 0
+      set('be_rate_sub', 'ARM wins if post-intro rate stays below this');
+      set('be_delta_sub', 'above the ' + armIntro + '% ARM intro rate');
+      set('be_verdict', 'ARM is cheaper as long as the post-intro rate stays below ' + pctFmt(beRate) + '. That requires rates to rise more than ' + pctFmt(delta + 0) + ' above today\'s ' + armIntro + '% ARM intro rate.');
+    } else {
+      // The ARM only wins if its rate falls after the intro period: show a decrease, not "+-4.50%"
+      labelText = 'Rate Decrease Needed (Δ)';
+      set('be_delta', '−' + pctFmt(-delta));
+      set('be_rate_sub', 'ARM wins only if post-intro rate falls below this');
+      set('be_delta_sub', 'below the ' + armIntro + '% ARM intro rate');
+      set('be_verdict', 'ARM is cheaper only if the post-intro rate falls below ' + pctFmt(beRate) + '. That requires rates to drop more than ' + pctFmt(-delta) + ' below today\'s ' + armIntro + '% ARM intro rate.');
+    }
   }
+  if (deltaLabel) deltaLabel.textContent = labelText;
 }
 
 /* ---- Initialize ---- */

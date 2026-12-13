@@ -491,7 +491,7 @@ body { font-family: 'DM Sans', 'Lexend', sans-serif; }
           <a href="index.html"><img src="assets/images/logo-ffr-2-337x337.png" alt="Flat Fee Realtor"></a>
         </span>
       </div>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <div class="hamburger"><span></span><span></span><span></span><span></span></div>
       </button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -737,6 +737,7 @@ body { font-family: 'DM Sans', 'Lexend', sans-serif; }
                 <input class="inp" id="yearsToCompare" type="number" value="10" min="1" max="30" oninput="syncRS('yearsToCompare',this.value);calculate()">
                 <span style="color:#555;font-size:.85rem">yrs</span>
               </div>
+              <div class="hint" id="yearsCapNote" hidden></div>
             </div>
 
             <div class="calc-section-label">Computed</div>
@@ -1072,6 +1073,36 @@ function loanBalance(annualRatePct, yearN, monthlyPmt, origLoan) {
   return Math.max(0, origLoan * f - monthlyPmt * (f - 1) / r);
 }
 
+/* ---- Years to compare cannot exceed the mortgage term ---- */
+var yearsCapKept = false; // true after the box was set back to the term, so the note stays until the next edit
+function showYearsCap(yearsAsked, mortgageTerm) {
+  var note = document.getElementById('yearsCapNote');
+  if (!note) return;
+  var capped = yearsAsked > mortgageTerm || (yearsCapKept && yearsAsked === mortgageTerm);
+  note.hidden = !capped;
+  if (capped) note.textContent = 'Capped at ' + mortgageTerm + (mortgageTerm === 1 ? ' year' : ' years') + ', the mortgage term. The comparison ends when the loan is paid off.';
+}
+// When an edit is finished (not on every keystroke), put the capped number in the box and on the slider
+function commitYearsCap() {
+  var box  = document.getElementById('yearsToCompare');
+  var term = parseInt(document.getElementById('mortgageTerm').value) || 30;
+  var asked = parseInt(box.value) || 10;
+  if (asked > term) {
+    box.value = term;
+    syncRS('yearsToCompare', term);
+    yearsCapKept = true;
+    calculate();
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var box = document.getElementById('yearsToCompare'), term = document.getElementById('mortgageTerm');
+  var slider = box.closest('.slider-row').querySelector('input[type=range]');
+  [box, slider, term].forEach(function(el) {
+    el.addEventListener('input', function() { yearsCapKept = false; }, true); // runs before the inline handler recalculates
+    el.addEventListener('change', commitYearsCap);
+  });
+});
+
 /* ---- Chart instance ---- */
 var wealthChart = null;
 
@@ -1084,7 +1115,10 @@ function calculate() {
   var propTaxPct     = parseFloat(document.getElementById('propTaxPct').value)     || 0;
   var maintenancePct = parseFloat(document.getElementById('maintenancePct').value) || 0;
   var appRate        = parseFloat(document.getElementById('appreciationRate').value)|| 0;
-  var yearsN         = Math.min(parseInt(document.getElementById('yearsToCompare').value) || 10, mortgageTerm);
+  var yearsAsked     = parseInt(document.getElementById('yearsToCompare').value) || 10;
+  // The comparison ends when the mortgage is paid off, so it cannot run longer than the mortgage term
+  var yearsN         = Math.min(yearsAsked, mortgageTerm);
+  showYearsCap(yearsAsked, mortgageTerm);
   var initRent       = getM('initialRent');
   var rentGrowth     = parseFloat(document.getElementById('rentGrowth').value)     || 0;
   var investReturn   = parseFloat(document.getElementById('investReturn').value)   || 0;
@@ -1105,11 +1139,11 @@ function calculate() {
     var rl   = loanBalance(adjRate, y, monthlyPmt, loanAmt);
     var eq   = pv - rl;
     var annMtg   = monthlyPmt * 12;
-    var propTax  = homePrice * propTaxPct / 100 * Math.pow(1.02, y);
+    var propTax  = homePrice * propTaxPct / 100 * Math.pow(1.02, y - 1); // year 1 is taxed on the purchase price
     var maint    = pv * maintenancePct / 100;
     var taxMaint = propTax + maint;
     var totalBuy = annMtg + taxMaint;
-    var annRent  = prev.annRent * (1 + rentGrowth/100);
+    var annRent  = (y === 1) ? initRent * 12 : prev.annRent * (1 + rentGrowth/100); // first increase comes in year 2
     var costDiff = totalBuy - annRent;
     var contrib  = Math.max(0, costDiff);
     var stockBal = prev.stockBal * (1 + investReturn/100) + contrib;
@@ -1189,7 +1223,7 @@ function updateTable(data, hlYear) {
     var d = data[i];
     var hl = d.year === hlYear;
     var dcls = d.costDiff > 0 ? 'td-pos' : 'td-neg';
-    html += '<tr class="'+(hl?'hl-row':'')+'"><td>'+d.year+'</td><td>'+fmt(d.propVal)+'</td><td>'+fmt(d.remLoan)+'</td><td class="td-buy">'+fmt(d.equity)+'</td><td>'+(d.year===0?'—':fmt(d.annMtg))+'</td><td>'+(d.year===0?'—':fmt(d.taxMaint))+'</td><td>'+(d.year===0?'—':fmt(d.totalBuy))+'</td><td>'+fmt(d.annRent)+'</td><td class="'+(d.year===0?'':dcls)+'">'+(d.year===0?'—':fmt(d.costDiff))+'</td><td>'+(d.year===0?'—':fmt(d.stockContrib))+'</td><td class="td-rent">'+fmt(d.stockBal)+'</td></tr>';
+    html += '<tr class="'+(hl?'hl-row':'')+'"><td>'+d.year+'</td><td>'+fmt(d.propVal)+'</td><td>'+fmt(d.remLoan)+'</td><td class="td-buy">'+fmt(d.equity)+'</td><td>'+(d.year===0?'—':fmt(d.annMtg))+'</td><td>'+(d.year===0?'—':fmt(d.taxMaint))+'</td><td>'+(d.year===0?'—':fmt(d.totalBuy))+'</td><td>'+(d.year===0?'—':fmt(d.annRent))+'</td><td class="'+(d.year===0?'':dcls)+'">'+(d.year===0?'—':fmt(d.costDiff))+'</td><td>'+(d.year===0?'—':fmt(d.stockContrib))+'</td><td class="td-rent">'+fmt(d.stockBal)+'</td></tr>';
   }
   tbody.innerHTML = html;
 }

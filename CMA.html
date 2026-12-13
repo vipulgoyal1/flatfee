@@ -563,6 +563,22 @@
       color: #fff;
     }
 
+    /* months that have not happened yet cannot be picked */
+    .month-picker-month:disabled,
+    .month-picker-nav:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .month-picker-month:disabled:hover { background: #eef4fb; }
+    .month-picker-nav:disabled:hover { background: rgba(16,33,59,0.07); }
+
+    /* an entry that cannot be used: a future sale month, or a price that is not a plain amount */
+    .form-control.cma-bad,
+    .form-control.cma-bad:focus {
+      box-shadow: 0 0 0 2px var(--cma-red);
+      background-color: #fdf3f2;
+    }
+
     /* ── Row number badge ──────────────────────────── */
     .row-id {
       display: inline-flex;
@@ -955,6 +971,7 @@
     latestDatasetMonth: null,
     rowCount: 0,
     activePickerRow: null,
+    activePickerAnchor: null,
     activePickerYear: new Date().getFullYear()
   };
 
@@ -1013,6 +1030,9 @@
     dom.monthPickerGrid.addEventListener('click', handleMonthPickerSelection);
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);
+    // keep the open calendar beside its button while the page (or the table) scrolls or the window changes size
+    window.addEventListener('scroll', handleViewportChange, true);
+    window.addEventListener('resize', handleViewportChange);
   }
 
   function loadDataset() {
@@ -1074,17 +1094,22 @@
   }
 
   function renderCityOptions(cities) {
-    const selectedId = state.selectedCity ? state.selectedCity.id : '';
-    if (cities.length === 0) {
+    const selected = state.selectedCity;
+    const selectedId = selected ? selected.id : '';
+    // The chosen city stays in the list even when the filter does not match it,
+    // so the dropdown always shows the city the estimate is using.
+    const keepSelected = !!selected && !cities.some((city) => city.id === selectedId);
+    if (cities.length === 0 && !keepSelected) {
       dom.citySelect.innerHTML = '<option value="">No cities match the current filter</option>';
       return;
     }
 
     const options = ['<option value="">Select a California city</option>'];
-    cities.forEach((city) => {
+    (keepSelected ? [selected].concat(cities) : cities).forEach((city) => {
       const isSelected = city.id === selectedId ? ' selected' : '';
       options.push('<option value="' + escapeHtml(city.id) + '"' + isSelected + '>' + escapeHtml(city.name + ' - ' + city.county) + '</option>');
     });
+    if (cities.length === 0) options.push('<option value="" disabled>No other cities match the current filter</option>');
     dom.citySelect.innerHTML = options.join('');
   }
 
@@ -1126,7 +1151,7 @@
       + '<button class="month-picker-btn" type="button" aria-label="Open month picker for comp ' + rowNumber + '">&#128197;</button>'
       + '</div>'
       + '</div></td>'
-      + '<td><input class="form-control sale-price" type="text" inputmode="numeric" placeholder="0" aria-label="Sale price for comp ' + rowNumber + '"></td>'
+      + '<td><input class="form-control sale-price" type="text" inputmode="decimal" placeholder="0" aria-label="Sale price for comp ' + rowNumber + '"></td>'
       + '<td><input class="form-control sale-sqft" type="number" min="0" step="1" placeholder="0" aria-label="Square feet for comp ' + rowNumber + '"></td>'
       + '<td><div class="result-stack"><span class="result-value sale-psf">$0.00</span><span class="result-subtle">Original</span></div></td>'
       + '<td><div class="result-stack"><span class="result-value appreciation-rate">0.0%</span><span class="result-subtle">To latest month</span></div></td>'
@@ -1204,6 +1229,9 @@
       if (result && result.valid) validRows.push(result);
     });
 
+    const leftOut = rows.filter((row) => row.classList.contains('cma-row-left-out')).length;
+    const leftOutNote = leftOut === 0 ? '' : ' ' + leftOut + (leftOut === 1 ? ' row is' : ' rows are') + ' left out: check the entry marked in red.';
+
     const resetFinal = () => {
       dom.finalAvgValue.textContent = '$0.00';
       dom.finalAvgNote.textContent = 'Select a city and enter comps.';
@@ -1225,7 +1253,7 @@
       dom.avgRawValue.textContent = '$0.00';
       dom.avgRawNote.textContent = 'Raw price per square foot before appreciation adjustment.';
       dom.compCountValue.textContent = '0';
-      dom.compCountNote.textContent = 'Rows included in the average.';
+      dom.compCountNote.textContent = 'Rows included in the average.' + leftOutNote;
       resetFinal();
       return;
     }
@@ -1238,7 +1266,7 @@
       dom.avgRawValue.textContent = '$0.00';
       dom.avgRawNote.textContent = 'Raw price per square foot before appreciation adjustment.';
       dom.compCountValue.textContent = '0';
-      dom.compCountNote.textContent = 'No valid rows yet.';
+      dom.compCountNote.textContent = 'No valid rows yet.' + leftOutNote;
       resetFinal();
       return;
     }
@@ -1259,7 +1287,7 @@
     dom.avgRawValue.textContent = formatCurrency(rawAverage, 2);
     dom.avgRawNote.textContent = 'Average original sale price per square foot before market adjustment.';
     dom.compCountValue.textContent = String(validRows.length);
-    dom.compCountNote.textContent = validRows.length + ' row' + (validRows.length === 1 ? '' : 's') + ' currently included.';
+    dom.compCountNote.textContent = validRows.length + ' row' + (validRows.length === 1 ? '' : 's') + ' currently included.' + leftOutNote;
 
     const extra = calcExtraAppreciation();
     const finalAvgPsf = adjustedAverage * extra.factor;
@@ -1291,6 +1319,14 @@
     const priceInput = row.querySelector('.sale-price').value;
     const sqftInput = row.querySelector('.sale-sqft').value;
 
+    // Entries that can never be used are marked at once, even while the rest of the row is still empty.
+    const typedPeriod = parseSalePeriod(periodInput);
+    const futureSale = !!typedPeriod && isFutureMonth(typedPeriod);
+    const badPrice = !!priceInput.trim() && !Number.isFinite(parseCurrencyInput(priceInput));
+    flagInput(row.querySelector('.sale-period'), futureSale ? 'This sale month is in the future.' : '');
+    flagInput(row.querySelector('.sale-price'), badPrice ? 'Enter the price as a plain dollar amount, such as 1,200,000.' : '');
+    row.classList.toggle('cma-row-left-out', futureSale || badPrice);
+
     if (!periodInput && !priceInput && !sqftInput) {
       updateRowDisplay(row, { salePsf: '$0.00', appreciation: '0.0%', adjustedPsf: '$0.00' });
       return null;
@@ -1304,7 +1340,7 @@
     const period = parseSalePeriod(periodInput);
     const price = parseCurrencyInput(priceInput);
     const sqft = Number(sqftInput);
-    if (!period || !Number.isFinite(price) || !Number.isFinite(sqft) || price <= 0 || sqft <= 0) {
+    if (!period || futureSale || !Number.isFinite(price) || !Number.isFinite(sqft) || price <= 0 || sqft <= 0) {
       updateRowDisplay(row, { salePsf: '$0.00', appreciation: '0.0%', adjustedPsf: '$0.00' });
       return null;
     }
@@ -1406,10 +1442,38 @@
     dom.dataStatus.style.color = isError ? 'var(--cma-red)' : 'var(--cma-copy)';
   }
 
+  // Splits what was typed or pasted into whole dollars and cents: "$1,200,000.00" -> { whole: '1200000', cents: '00' }.
+  // Returns null when it is not a plain amount (two decimal points, letters as in "1.2M", a minus sign, ...).
+  function readPrice(value) {
+    const text = String(value).trim().replace(/^\$/, '').replace(/[\s,]/g, '');
+    const match = text.match(/^(\d*)(?:\.(\d*))?$/);
+    if (!match || (!match[1] && !match[2])) return null;
+    return { whole: match[1] || '0', cents: match[2] === undefined ? null : match[2] };
+  }
+
   function parseCurrencyInput(value) {
-    const numericValue = String(value).replace(/[^0-9.]/g, '');
-    const parsed = Number(numericValue);
-    return Number.isFinite(parsed) ? parsed : NaN;
+    const price = readPrice(value);
+    if (!price) return NaN;
+    return Number(price.whole + '.' + (price.cents || '0'));
+  }
+
+  // true when the month has not started yet (a sale cannot have closed in it)
+  function isFutureMonth(period) {
+    const now = new Date();
+    const thisYear = now.getFullYear();
+    return period.year > thisYear || (period.year === thisYear && period.month > now.getMonth() + 1);
+  }
+
+  // Marks or clears one entry; the reason shows when the pointer rests on it and is read out by screen readers.
+  function flagInput(input, message) {
+    input.classList.toggle('cma-bad', !!message);
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      input.title = message;
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('title');
+    }
   }
 
   function parseSalePeriod(value) {
@@ -1449,21 +1513,23 @@
   function syncPickerFromPeriod(row) {
     const period = parseSalePeriod(row.querySelector('.sale-period').value);
     if (period) {
-      state.activePickerYear = period.year;
+      state.activePickerYear = Math.min(period.year, new Date().getFullYear());
     }
   }
 
   function openMonthPicker(row, anchorButton) {
     state.activePickerRow = row;
+    state.activePickerAnchor = anchorButton;
     const period = parseSalePeriod(row.querySelector('.sale-period').value);
-    state.activePickerYear = period ? period.year : getDefaultPickerYear();
+    state.activePickerYear = Math.min(period ? period.year : getDefaultPickerYear(), new Date().getFullYear());
     renderMonthPicker();
+    dom.monthPickerPopover.hidden = false;   // shown first, so its real size is known when it is placed
     positionMonthPicker(anchorButton);
-    dom.monthPickerPopover.hidden = false;
   }
 
   function closeMonthPicker() {
     state.activePickerRow = null;
+    state.activePickerAnchor = null;
     dom.monthPickerPopover.hidden = true;
   }
 
@@ -1475,19 +1541,22 @@
   }
 
   function shiftMonthPickerYear(delta) {
-    state.activePickerYear += delta;
+    // no years after the current one: those months have not happened yet
+    state.activePickerYear = Math.min(state.activePickerYear + delta, new Date().getFullYear());
     renderMonthPicker();
   }
 
   function renderMonthPicker() {
     dom.monthPickerYear.textContent = String(state.activePickerYear);
+    dom.monthPickerNextYear.disabled = state.activePickerYear >= new Date().getFullYear();
     const selected = state.activePickerRow ? parseSalePeriod(state.activePickerRow.querySelector('.sale-period').value) : null;
     const months = [];
 
     for (let month = 1; month <= 12; month += 1) {
       const isActive = selected && selected.year === state.activePickerYear && selected.month === month;
+      const isFuture = isFutureMonth({ month, year: state.activePickerYear });
       months.push(
-        '<button class="month-picker-month' + (isActive ? ' active' : '') + '" type="button" data-month="' + month + '">'
+        '<button class="month-picker-month' + (isActive ? ' active' : '') + '" type="button" data-month="' + month + '"' + (isFuture ? ' disabled' : '') + '>'
         + String(month).padStart(2, '0') +
         '</button>'
       );
@@ -1496,18 +1565,41 @@
     dom.monthPickerGrid.innerHTML = months.join('');
   }
 
+  // Below its button when there is room, otherwise above it; never outside the window.
   function positionMonthPicker(anchorButton) {
+    const popover = dom.monthPickerPopover;
     const rect = anchorButton.getBoundingClientRect();
-    const popoverWidth = 220;
-    const left = Math.min(rect.left, window.innerWidth - popoverWidth - 12);
-    const top = rect.bottom + 6;
-    dom.monthPickerPopover.style.left = Math.max(12, left) + 'px';
-    dom.monthPickerPopover.style.top = top + 'px';
+    const margin = 12;
+    const gap = 6;
+    const width = popover.offsetWidth || 220;
+    const height = popover.offsetHeight;
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+    const below = rect.bottom + gap;
+    const above = rect.top - gap - height;
+    let top = below;
+    if (below + height > window.innerHeight - margin) {
+      top = above >= margin ? above : Math.max(margin, window.innerHeight - height - margin);
+    }
+    popover.style.left = left + 'px';
+    popover.style.top = top + 'px';
+  }
+
+  // The page or the table scrolled, or the window changed size, while the calendar is open:
+  // keep it beside its button, and close it once that button is out of sight.
+  function handleViewportChange() {
+    if (dom.monthPickerPopover.hidden || !state.activePickerAnchor) return;
+    const rect = state.activePickerAnchor.getBoundingClientRect();
+    const outOfSight = rect.width === 0 || rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth;
+    if (outOfSight) {
+      closeMonthPicker();
+      return;
+    }
+    positionMonthPicker(state.activePickerAnchor);
   }
 
   function handleMonthPickerSelection(event) {
     const button = event.target.closest('.month-picker-month');
-    if (!button || !state.activePickerRow) return;
+    if (!button || button.disabled || !state.activePickerRow) return;
 
     const month = Number(button.dataset.month);
     if (!Number.isInteger(month)) return;
@@ -1534,15 +1626,20 @@
   }
 
   function formatSalePriceInput(input) {
-    const numericValue = String(input.value).replace(/[^0-9]/g, '');
-    if (!numericValue) {
+    if (!String(input.value).trim()) {
       input.value = '';
       return;
     }
 
-    input.value = new Intl.NumberFormat('en-US', {
+    // Not a plain amount: leave it as typed. The row is marked and left out until it is corrected.
+    const price = readPrice(input.value);
+    if (!price) return;
+
+    const whole = new Intl.NumberFormat('en-US', {
       maximumFractionDigits: 0
-    }).format(Number(numericValue));
+    }).format(Number(price.whole));
+    // keep a decimal point and up to two cents digits exactly as typed, so "1,200,000.00" stays what it is
+    input.value = price.cents === null ? whole : whole + '.' + price.cents.slice(0, 2);
   }
 
   function formatCurrency(value, decimals) {
@@ -1581,7 +1678,6 @@
 <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="assets/smoothscroll/smooth-scroll.js"></script>
 <script src="assets/ytplayer/index.js"></script>
-<script src="assets/dropdown/js/navbar-dropdown.js"></script>
 <script src="assets/theme/js/script.js"></script>
 </body>
 </html>

@@ -17,6 +17,8 @@
   // Falling values use red, rising values blue; both ramps go light to dark. Same colors as the maps.
   var DIV = ['#8d1a19', '#d6423c', '#f09a90', '#84b9f3', '#257de0', '#0f4a96'];
   var SEQ = ['#84b9f3', '#569fee', '#2b83e6', '#1f6ac6', '#1452a4', '#0e3d7e'];
+  // The one red for a decline on the all-blue scale (used when too few places declined for the red-to-blue scale)
+  var NEG = DIV[1];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -65,12 +67,22 @@
       colors = DIV;
       ticks = breaks.map(function (b) { return (b > 0 ? '+' : b < 0 ? '−' : '') + Math.abs(b) + '%'; });
     } else {
-      var range = s[s.length - 1] - s[0];
+      // Declines get a red class of their own (below); the six blues are spread over the places that did not decline.
+      var up = s.filter(function (v) { return v >= 0; }), hasNeg = up.length < s.length;
+      if (!up.length) return classify(vals, true);
+      var range = up[up.length - 1] - up[0];
       var u = range >= 150 ? 10 : range >= 60 ? 5 : range >= 25 ? 2 : 1;
-      breaks = [1, 2, 3, 4, 5].map(function (n) { return Math.round(quant(s, n / 6) / u) * u; });
+      breaks = [1, 2, 3, 4, 5].map(function (n) { return Math.round(quant(up, n / 6) / u) * u; });
+      if (hasNeg && breaks[0] <= 0) breaks[0] = u;
       for (i = 1; i < breaks.length; i++) if (breaks[i] <= breaks[i - 1]) breaks[i] = breaks[i - 1] + u;
       colors = SEQ;
       ticks = breaks.map(function (b) { return (b < 0 ? '−' : '') + Math.abs(b) + '%'; });
+      if (hasNeg) {
+        // A decline is always red: one more class below 0%, shown first in the legend.
+        breaks = [0].concat(breaks);
+        colors = [NEG].concat(SEQ);
+        ticks = ['0%'].concat(ticks);
+      }
     }
     return { breaks: breaks, colors: colors, ticks: ticks };
   }

@@ -398,6 +398,8 @@
       transform: translateX(4px);
     }
 
+    /* Phones: this row's wide gutters made the page 12px wider than the screen */
+    @media (max-width: 575.98px) { .hero-v2 .row.g-5 { --bs-gutter-x: 1.5rem; } }
     @media (max-width: 767px) {
       .hero-v2 { padding: 50px 0 40px; }
       .hero-v2-text h1 { font-size: 2rem; }
@@ -721,6 +723,162 @@
 </style>
 <!-- /REVIEWS CAROUSEL STYLES -->
 
+<!-- APPRECIATION MAP BLOCK STYLES -->
+<style>
+    .appmap-section {
+      background: #fcfbf8;
+      border-top: 1px solid #e8e2d8;
+      padding: 38px 0;
+      font-family: 'DM Sans', sans-serif;
+      color: #1a1a1a;
+    }
+    .appmap-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-areas: "copy preview" "links preview";
+      gap: 22px clamp(28px, 4vw, 60px);
+    }
+    .appmap-copy { grid-area: copy; align-self: end; }
+    .appmap-eyebrow {
+      display: block;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #2a7569;
+    }
+    .appmap-heading {
+      margin: 8px 0 12px;
+      font: 800 clamp(1.8rem, 2.8vw, 2.4rem)/1.14 'Playfair Display', serif;
+      text-wrap: balance;
+      color: #1a1a1a;
+    }
+    .appmap-text {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #505050;
+      text-wrap: pretty;
+    }
+    .appmap-links {
+      grid-area: links;
+      align-self: start;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    /* same as the page's other buttons: the first like "See How it Works", the others like "Call / Text" */
+    .appmap-links a {
+      display: inline-block;
+      flex: 0 0 auto;
+      background: transparent;
+      color: #232323;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      white-space: nowrap;
+      padding: 13px 30px;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      text-decoration: none;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .appmap-links a:hover { border-color: #232323; color: #000000; text-decoration: none; }
+    .appmap-links a:first-child {
+      background: #232323;
+      color: #ffffff;
+      font-weight: 700;
+      border-color: #232323;
+      box-shadow: 0 2px 2px rgba(0,0,0,0.2);
+    }
+    .appmap-links a:first-child:hover { background: #000000; border-color: #000000; color: #ffffff; }
+    .appmap-section a:focus-visible {
+      outline: 3px solid #12665a;
+      outline-offset: 4px;
+    }
+    .appmap-preview {
+      grid-area: preview;
+      align-self: center;
+      margin: 0;
+    }
+    .appmap-figure {
+      position: relative;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px #dddcd6, 0 4px 16px rgba(25, 44, 49, 0.07);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    /* the screenshot lifts a little on hover */
+    .appmap-figure:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 0 2px #39847a, 0 10px 28px rgba(25, 44, 49, 0.14);
+    }
+    /* 1200-1399px: a little less side padding, so all three fit on one line */
+    @media (min-width: 1200px) and (max-width: 1399.98px) {
+      .appmap-links a { padding-left: 18px; padding-right: 18px; }
+    }
+    /* too narrow for one line: Bay Area across the full width, the other two side by side below */
+    @media (max-width: 575.98px), (min-width: 768px) and (max-width: 1199.98px) {
+      .appmap-links a { flex: 1 1 auto; padding-left: 20px; padding-right: 20px; }
+      .appmap-links a:first-child { flex-basis: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .appmap-figure, .appmap-figure:hover { transition: none; transform: none; }
+    }
+    /* color legend on the picture, bottom left (as on the live map) */
+    .appmap-legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      width: max-content;
+      max-width: calc(100% - 24px);
+      box-sizing: border-box;
+      padding: 8px 10px 7px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e3dfd5;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(27, 27, 27, 0.12);
+      color: #1b1b1b;
+      line-height: 1.2;
+    }
+    .appmap-lg-title { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .appmap-lg-short { display: none; }
+    .appmap-lg-sw, .appmap-lg-tk { display: flex; }
+    .appmap-lg-sw { gap: 2px; }
+    .appmap-lg-sw i { flex: 1 1 0; height: 9px; }
+    .appmap-lg-tk { margin-top: 3px; font-size: 10.5px; font-style: normal; color: #555555; }
+    .appmap-lg-tk i { flex: 1 1 0; text-align: right; font-style: normal; }
+    .appmap-lg-tk i span { display: inline-block; transform: translateX(50%); }
+    .appmap-figure img { display: block; width: 100%; height: auto; border-radius: inherit; }
+    .appmap-figure picture { display: block; border-radius: inherit; }
+    @media (min-width: 768px) and (max-width: 991.98px) {
+      .appmap-wrap { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+    }
+    /* the narrower picture is used on phones and tablets, with a smaller legend */
+    @media (max-width: 575.98px), (min-width: 768px) and (max-width: 991.98px) {
+      .appmap-legend { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 6px 8px 5px; border-radius: 7px; }
+      .appmap-lg-title { margin-bottom: 4px; font-size: 10px; }
+      .appmap-lg-long { display: none; }
+      .appmap-lg-short { display: inline; }
+      .appmap-lg-sw i { height: 7px; }
+      .appmap-lg-tk { font-size: 9px; }
+    }
+    @media (max-width: 767.98px) {
+      .appmap-section { padding: 28px 0; }
+      .appmap-wrap {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "copy" "preview" "links";
+        gap: 18px;
+      }
+      .appmap-heading { margin: 6px 0 10px; }
+      .appmap-text { font-size: 0.95rem; }
+    }
+</style>
+<!-- /APPRECIATION MAP BLOCK STYLES -->
+
 <!-- SCCAOR AWARD BLOCK STYLES -->
 <style>
     .sccaor-award-section {
@@ -990,6 +1148,8 @@
     margin-top: 4px;
   }
   .contact-v2-btn-submit:hover { background: #000000; }
+  /* Phones: this row's wide gutters made the page 12px wider than the screen */
+  @media (max-width: 575.98px) { .contact-v2 .row.g-5 { --bs-gutter-x: 1.5rem; } }
   @media (max-width: 991px) {
     .contact-v2 { padding: 44px 0 60px; }
     .contact-v2-heading { font-size: 1.8rem; }
@@ -1110,7 +1270,7 @@
                     </a>
                 </span>
             </div>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbarSupportedContent" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <div class="hamburger">
                     <span></span>
                     <span></span>
@@ -1224,7 +1384,7 @@
                                 </div>
                                 <div class="result-row highlight">
                                     <span class="label">Your Cashback</span>
-                                    <span class="value cashback" id="cashback">$5,605</span>
+                                    <span class="value cashback" id="cashback">$18,105</span>
                                 </div>
                             </div>
                             <div class="info-section">
@@ -1241,6 +1401,38 @@
         </div>
     </div>
 </div>
+
+<!-- ===== APPRECIATION MAP HIGHLIGHT ===== -->
+<section class="appmap-section" aria-labelledby="appmap-heading">
+    <div class="container">
+        <div class="appmap-wrap">
+            <div class="appmap-copy">
+                <span class="appmap-eyebrow">Appreciation Maps</span>
+                <h2 class="appmap-heading" id="appmap-heading">Where Are Home Values Rising?</h2>
+                <p class="appmap-text">Compare cities across Bay Area, California and the U.S. See how single-family home values changed over 1, 3, 5, 10, 20 or 25 years.</p>
+            </div>
+            <figure class="appmap-preview">
+                <a href="California-Appreciation-Map.html" class="appmap-figure" aria-label="Open the interactive map of Bay Area home values">
+                    <picture>
+                        <source media="(max-width: 575px), (min-width: 768px) and (max-width: 991px)" srcset="assets/images/bay-area-appreciation-map-phone.webp" width="1080" height="840">
+                        <img src="assets/images/bay-area-appreciation-map.webp" width="1440" height="920" alt="One-year change in Bay Area home values, with gains in San Francisco and declines in San Jose" loading="lazy" decoding="async">
+                    </picture>
+                    <span class="appmap-legend" aria-hidden="true">
+                        <span class="appmap-lg-title"><span class="appmap-lg-long">Change in typical home value, 1 year</span><span class="appmap-lg-short">Change in home value, 1 year</span></span>
+                        <span class="appmap-lg-sw"><i style="background:#8d1a19"></i><i style="background:#d6423c"></i><i style="background:#f09a90"></i><i style="background:#84b9f3"></i><i style="background:#257de0"></i><i style="background:#0f4a96"></i></span>
+                        <span class="appmap-lg-tk"><i><span>&minus;6%</span></i><i><span>&minus;3%</span></i><i><span>0%</span></i><i><span>+3%</span></i><i><span>+6%</span></i><i></i></span>
+                    </span>
+                </a>
+            </figure>
+            <div class="appmap-links">
+                <a href="California-Appreciation-Map.html">Bay Area map</a>
+                <a href="California-Appreciation-Map.html?region=southern-california">Southern CA map</a>
+                <a href="US-Appreciation-Map.html">U.S. map</a>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- ===== /APPRECIATION MAP HIGHLIGHT ===== -->
 
 <!-- ===== SCCAOR TOP 1% AWARD ===== -->
 <section class="sccaor-award-section">
