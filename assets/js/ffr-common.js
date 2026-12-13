@@ -14,9 +14,9 @@
   ];
   // The period every page opens on: 0 = 1 yr, 1 = 3 yr, 2 = 5 yr, 3 = 10 yr, 4 = 20 yr, 5 = 25 yr. Keep it the same in every appreciation script.
   var DEFAULT_PERIOD = 0;
-  // Falling values use amber, rising values teal; both ramps go light to dark. Same colors as the maps.
-  var DIV = ['#854a00', '#ca791d', '#f0b27d', '#85cec2', '#399f91', '#016359'];
-  var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
+  // Falling values use red, rising values blue; both ramps go light to dark. Same colors as the maps.
+  var DIV = ['#8d1a19', '#d6423c', '#f09a90', '#84b9f3', '#257de0', '#0f4a96'];
+  var SEQ = ['#84b9f3', '#569fee', '#2b83e6', '#1f6ac6', '#1452a4', '#0e3d7e'];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -136,7 +136,7 @@
     wrap.appendChild(ul);
     box.appendChild(wrap);
   }
-  // Fastest and slowest five (fewer when the list is short). ord is sorted fastest first.
+  // Fastest and slowest five (fewer when the list is short). ord is sorted fastest first; each list leads with its extreme.
   function fastSlow(box, ord, periodLabel, o) {
     if (!box) return;
     clear(box);
@@ -145,7 +145,7 @@
     var n = Math.min(5, Math.floor(ord.length / 2));
     o.maxAbs = Math.max(Math.abs(o.value(ord[0])), Math.abs(o.value(ord[ord.length - 1])));
     barList(box, 'Fastest, ' + periodLabel, ord.slice(0, n), o);
-    barList(box, 'Slowest, ' + periodLabel, ord.slice(-n), o);
+    barList(box, 'Slowest, ' + periodLabel, ord.slice(-n).reverse(), o);      // slowest first
   }
   // The ranked table. o: { pi, nameTitle, second: {title, text(r)} | null, rank(r), name(r), values(r), price(r), color(v), isOn(r), onPick(r), onPeriod(j) }
   function rankTable(head, body, rows, o) {

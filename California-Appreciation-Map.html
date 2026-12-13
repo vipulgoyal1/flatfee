@@ -307,6 +307,25 @@
 .ffr-about p.ffr-source { margin-top: 22px; font-size: 13px; line-height: 1.6; color: #6b6b6b; }
 .ffr-about a { color: #2c5364; font-weight: 600; }
 .ffr-about a:hover { color: #2f6e65; }
+.ffr-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; max-width: 990px; }
+.ffr-guide.ffr-guide-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 654px; }
+.ffr-guide-item { border: 1px solid #e3dfd5; border-radius: 14px; padding: 18px 18px 16px; background: #ffffff; }
+.ffr-guide-pic { display: flex; align-items: center; height: 58px; margin-bottom: 12px; }
+.ffr-guide-pic svg { display: block; width: 150px; height: 58px; font-family: 'DM Sans', sans-serif; }
+.ffr-guide-title { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; line-height: 1.3; margin: 0 0 4px; color: #1b1b1b; }
+.ffr-about p.ffr-guide-text { max-width: none; margin: 0; font-size: 14px; line-height: 1.55; color: #555555; }
+.ffr-about p.ffr-guide-more { max-width: none; margin-top: 16px; font-size: 15px; line-height: 1.6; }
+.ffr-guide-fig { display: inline-flex; flex-direction: column; align-items: flex-end; padding: 5px 12px; border: 1px solid #ece8df; border-radius: 8px; background: #faf8f3; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.ffr-guide-fig b { font-size: 15px; font-weight: 700; color: #1b1b1b; }
+.ffr-guide-fig span { font-size: 12px; color: #6b6b6b; }
+@media (max-width: 760px) {
+  .ffr-guide, .ffr-guide.ffr-guide-2 { grid-template-columns: 1fr; gap: 10px; max-width: 520px; }
+  .ffr-guide-item { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 14px 16px; }
+  .ffr-guide-pic { grid-row: 1 / span 2; margin: 0; height: 46px; }
+  .ffr-guide-pic svg { width: 120px; height: 46px; }
+  .ffr-guide-title { align-self: end; }
+  .ffr-about p.ffr-guide-text { align-self: start; }
+}
 @media (max-width: 760px) {
   #ffr-map { height: 62vh; min-height: 380px; }
   .ffr-row-cur { display: block; }
@@ -410,7 +429,7 @@
         <div class="rankings-accent-line"></div>
       </div>
       <div class="col-lg-7">
-        <p class="ranking-sub">Which California cities have appreciated the most? Drag and zoom the map to any region, choose a period, and every city is colored by the change in its typical home value. We cover more than 800 cities and towns over 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
+        <p class="ranking-sub">Which California cities have appreciated the most? Drag and zoom the map to any region in California, choose a period, and every city is colored by the change in its typical home value. We cover more than 800 cities and towns over 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
       </div>
     </div>
   </div>
@@ -434,7 +453,7 @@
         <select id="ffr-region"><option value="">Choose a region</option></select>
       </div>
       <div class="ffr-ctl-group">
-        <label class="ffr-ctl-label" for="ffr-pop">Cities shown</label>
+        <label class="ffr-ctl-label" for="ffr-pop">City size</label>
         <select id="ffr-pop"><option value="auto">Auto</option></select>
         <span class="ffr-ctl-note" id="ffr-pop-note" aria-live="polite"></span>
       </div>
@@ -476,10 +495,25 @@
 <section class="ffr-about">
   <div class="container">
     <h2 class="ffr-h2">How to read this map</h2>
-    <p>Each shape is a city or town. Its color shows how much the typical home value changed over the period you picked: darker teal means faster growth, and amber means values fell. The numbers are total change over the whole period, with the yearly rate shown next to them.</p>
-    <p>The colors compare the cities you are looking at, so every region shows its own leaders and laggards. Zoom out to compare regions with each other.</p>
-    <p>Zoomed out, the map shows only the larger cities, and smaller ones appear as you zoom in. Figures for small places rest on fewer home sales and are less steady. To hold the map at one size of city, change Cities shown from Auto. The population levels are approximate: they follow Zillow's ranking of cities by size, not a census count. For other states, see the <a href="US-Appreciation-Map.html">U.S. map</a>.</p>
-    <p class="ffr-source">Source: Zillow Home Value Index for single-family homes. City boundaries: U.S. Census Bureau, 2022. A few dozen small rural communities have no Census boundary; they are in our data but cannot be drawn on the map. Cashback figures are estimates based on a 2.5% buyer-agent commission and our flat fee.</p>
+    <div class="ffr-guide">
+      <div class="ffr-guide-item">
+        <span class="ffr-guide-pic"><svg viewBox="0 0 120 46" aria-hidden="true"><rect x="0" y="6" width="18" height="16" rx="2" fill="#8d1a19"/><rect x="20" y="6" width="18" height="16" rx="2" fill="#d6423c"/><rect x="40" y="6" width="18" height="16" rx="2" fill="#f09a90"/><rect x="60" y="6" width="18" height="16" rx="2" fill="#84b9f3"/><rect x="80" y="6" width="18" height="16" rx="2" fill="#257de0"/><rect x="100" y="6" width="18" height="16" rx="2" fill="#0f4a96"/><text x="0" y="39" font-size="11" fill="#6b6b6b">decline</text><text x="118" y="39" font-size="11" text-anchor="end" fill="#6b6b6b">increase</text></svg></span>
+        <h3 class="ffr-guide-title">Color</h3>
+        <p class="ffr-guide-text">Red means prices declined, blue means they increased. Darker means a bigger change.</p>
+      </div>
+      <div class="ffr-guide-item">
+        <span class="ffr-guide-pic"><svg viewBox="0 0 120 46" aria-hidden="true"><path d="M5 13l17-6 11 11-6 18-19 2-5-13z" fill="#257de0" stroke="#1b1b1b" stroke-width="1.6" stroke-linejoin="round"/><path d="M46 23h18 m-6-6 6 6-6 6" fill="none" stroke="#6b6b6b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M75 15l15-6 10 10-5 17-17 2-5-12z" fill="#257de0" stroke="#1b1b1b" stroke-width="1.6" stroke-linejoin="round"/><path d="M103 6l10 1 3 9-8 5-7-6z" fill="#84b9f3" stroke="#1b1b1b" stroke-width="1.4" stroke-linejoin="round"/><path d="M104 27l10-2 3 10-9 5-6-6z" fill="#f09a90" stroke="#1b1b1b" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+        <h3 class="ffr-guide-title">Zoom in</h3>
+        <p class="ffr-guide-text">Smaller cities appear as you zoom in.</p>
+      </div>
+      <div class="ffr-guide-item">
+        <span class="ffr-guide-pic"><svg viewBox="0 0 120 46" aria-hidden="true"><rect x="1" y="4" width="50" height="38" rx="6" fill="#faf8f3" stroke="#1b1b1b" stroke-width="1.6"/><path d="M8 14l12-3 5 8-6 8-11-3z" fill="#84b9f3"/><path d="M28 12l13 2 2 10-10 5-7-7z" fill="#257de0"/><path d="M12 31l11-2 6 6-14 3z" fill="#f09a90"/><path d="M58 23h14 m-6-6 6 6-6 6" fill="none" stroke="#6b6b6b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="14" font-size="9" fill="#6b6b6b">1</text><rect x="88" y="6" width="30" height="9" rx="2" fill="#0f4a96"/><text x="80" y="27" font-size="9" fill="#6b6b6b">2</text><rect x="88" y="19" width="22" height="9" rx="2" fill="#257de0"/><text x="80" y="40" font-size="9" fill="#6b6b6b">3</text><rect x="88" y="32" width="14" height="9" rx="2" fill="#84b9f3"/></svg></span>
+        <h3 class="ffr-guide-title">Move the map</h3>
+        <p class="ffr-guide-text">Move or zoom, and the ranking recalculates for the cities on screen.</p>
+      </div>
+    </div>
+    <p class="ffr-guide-more">Other states are on the <a href="US-Appreciation-Map.html">U.S. map</a>.</p>
+    <p class="ffr-source">Source: Zillow Home Value Index for single-family homes. Boundaries: U.S. Census Bureau, 2022; a few dozen small rural communities have none and cannot be drawn. City sizes are approximate, from Zillow's ranking.</p>
   </div>
 </section>
 
@@ -588,7 +622,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
   window.ffrMapsReady = function () { window.__ffrMapsReady = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsReady(); };
   window.gm_authFailure = function () { window.__ffrMapsAuthFailed = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsFailed('auth'); };
 </script>
-<script src="assets/js/ca-appreciation-map.js?v=7" defer></script>
+<script src="assets/js/ca-appreciation-map.js?v=8" defer></script>
 <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD81IOrhUrp-0W_tG9TlbvvRPbfWk6qsHY&v=weekly&loading=async&callback=ffrMapsReady"></script>
 
  </body>

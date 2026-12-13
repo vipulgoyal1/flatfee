@@ -3,7 +3,7 @@
    (assets/data/us_metro_city_data.js), written by the same monthly update, so the refresh flows through.
    If that file is missing the script loads the national file instead. Boundaries come from assets/data/ca_city_shapes.js.
    The map itself is Google Maps; this script only draws the city colors on top of it.
-   "Cities shown" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in.
+   "City size" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in.
    A city page can embed a small version: it sets window.FFR_MAP_OPTIONS = { embed: true, city: 'San Jose', onPeriod: fn }
    before loading this script, provides only the map, tooltip, message and legend elements, and drives the period itself. */
 (function () {
@@ -25,12 +25,12 @@
   ];
   // The period every page opens on: 0 = 1 yr, 1 = 3 yr, 2 = 5 yr, 3 = 10 yr, 4 = 20 yr, 5 = 25 yr. Keep it the same in every appreciation script.
   var DEFAULT_PERIOD = 0;
-  // Falling values use amber, rising values teal; both ramps go light to dark.
-  var DIV = ['#854a00', '#ca791d', '#f0b27d', '#85cec2', '#399f91', '#016359'];
-  var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
+  // Falling values use red, rising values blue; both ramps go light to dark and the two arms match in lightness.
+  var DIV = ['#8d1a19', '#d6423c', '#f09a90', '#84b9f3', '#257de0', '#0f4a96'];
+  var SEQ = ['#84b9f3', '#569fee', '#2b83e6', '#1f6ac6', '#1452a4', '#0e3d7e'];
   var FILL_OPACITY = 0.68;
 
-  // "Cities shown". The data has no population figures, so like the U.S. city ranking this goes by Zillow's size rank,
+  // "City size". The data has no population figures, so like the U.S. city ranking this goes by Zillow's size rank,
   // with the same approximate table as assets/js/us_city_rankings_flexible.js: [population level, largest size rank that still counts].
   var POP_LEVELS = [[10000, 3179], [20000, 1894], [30000, 1329], [50000, 801], [75000, 499], [100000, 333], [150000, 179],
     [200000, 124], [300000, 69], [500000, 38], [1000000, 9]];
@@ -66,7 +66,10 @@
     { featureType: 'poi', stylers: [{ visibility: 'off' }] },
     { featureType: 'transit', stylers: [{ visibility: 'off' }] },
     { featureType: 'road', elementType: 'labels.icon', stylers: [{ lightness: 20 }] },
-    { featureType: 'administrative.neighborhood', stylers: [{ visibility: 'off' }] }
+    { featureType: 'administrative.neighborhood', stylers: [{ visibility: 'off' }] },
+    // water in pale gray: the default blue would read as one more rising city
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#dde2e6' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#7f8a93' }] }
   ];
 
   var S = {
@@ -201,7 +204,7 @@
       var withVal = pool(level).filter(function (r) { return r.r[pi] != null; });
       var vals = withVal.map(function (r) { return r.r[pi]; });
       var neg = vals.filter(function (v) { return v < 0; }).length;
-      // amber for falling values is decided once per period, from all cities, so the colors do not flip while zooming
+      // red for falling values is decided once per period, from all cities, so the colors do not flip while zooming
       var div = level ? statewide(pi, 0).div : vals.length > 0 && neg / vals.length >= 0.05;
       var ord = withVal.slice().sort(function (a, b) { return b.r[pi] - a.r[pi] || a.size - b.size; });
       var rank = {};
@@ -505,7 +508,7 @@
     if (!r) {
       box.appendChild(el('div', 'ffr-kicker', 'Nothing in view'));
       box.appendChild(el('p', 'ffr-card-empty', !S.level ? 'No cities with ' + p.a + ' data in this part of the map. Zoom out, or jump to a region above.'
-        : 'No cities of ' + levelText(S.level) + ' people with ' + p.a + ' data in this part of the map. ' + (S.pop === 'auto' ? 'Zoom in and smaller cities appear.' : 'Choose a lower level under Cities shown, or move the map.')));
+        : 'No cities of ' + levelText(S.level) + ' people with ' + p.a + ' data in this part of the map. ' + (S.pop === 'auto' ? 'Zoom in and smaller cities appear.' : 'Choose a lower level under City size, or move the map.')));
       return;
     }
     var v = r.r[pi];
@@ -579,7 +582,7 @@
     ord.forEach(function (r) { var a = Math.abs(r.r[S.pi]); if (a > maxAbs) maxAbs = a; });
     var n = Math.min(5, Math.floor(ord.length / 2));
     listInto(box, 'Fastest, ' + p.l, ord.slice(0, n), maxAbs);
-    listInto(box, 'Slowest, ' + p.l, ord.slice(-n), maxAbs);
+    listInto(box, 'Slowest, ' + p.l, ord.slice(-n).reverse(), maxAbs);      // slowest first
   }
   function renderTable() {
     var head = $('ffr-table-head'), body = $('ffr-table-body'), sub = $('ffr-table-sub'), more = $('ffr-table-more'), title = $('ffr-table-title');

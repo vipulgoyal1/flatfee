@@ -207,7 +207,7 @@
 /* ===== /SHARED MENU/FOOTER STYLES ===== */
 
   </style>
-  <link rel="stylesheet" href="assets/css/ffr.css?v=1">
+  <link rel="stylesheet" href="assets/css/ffr.css?v=2">
 
 </head>
 <body>
@@ -325,7 +325,7 @@
         <button type="submit" class="ffr-btn ffr-btn-line">Go</button>
       </form>
       <div class="ffr-ctl-group">
-        <label class="ffr-ctl-label" for="ffr-show">Neighborhoods shown</label>
+        <label class="ffr-ctl-label" for="ffr-show">Neighborhood size</label>
         <select id="ffr-show" class="ffr-select"><option value="25">Largest 25</option></select>
       </div>
     </div>
@@ -363,9 +363,19 @@
 <section class="ffr-about">
   <div class="container">
     <h2 class="ffr-h2">How to read this ranking</h2>
-    <p>Each row is one neighborhood of the city you picked. Each figure is the total change in its typical home value over the period, with the average yearly rate (CAGR) under it. Bars and colors compare the neighborhoods shown: darker teal means faster growth, and amber means values fell.</p>
-    <p>The page starts with a city's larger neighborhoods, because figures for small ones rest on fewer home sales and are less steady. Change Neighborhoods shown to see more of them. Size follows Zillow's own ranking of neighborhoods, and the names and areas are Zillow's.</p>
-    <p class="ffr-source">Source: Zillow Home Value Index for single-family homes, by neighborhood. Cashback figures are shown for California, where we work, and are estimates based on a 2.5% buyer-agent commission and our flat fee.</p>
+    <div class="ffr-guide ffr-guide-2">
+      <div class="ffr-guide-item">
+        <span class="ffr-guide-pic"><svg viewBox="0 0 120 46" aria-hidden="true"><rect x="0" y="6" width="18" height="16" rx="2" fill="#8d1a19"/><rect x="20" y="6" width="18" height="16" rx="2" fill="#d6423c"/><rect x="40" y="6" width="18" height="16" rx="2" fill="#f09a90"/><rect x="60" y="6" width="18" height="16" rx="2" fill="#84b9f3"/><rect x="80" y="6" width="18" height="16" rx="2" fill="#257de0"/><rect x="100" y="6" width="18" height="16" rx="2" fill="#0f4a96"/><text x="0" y="39" font-size="11" fill="#6b6b6b">decline</text><text x="118" y="39" font-size="11" text-anchor="end" fill="#6b6b6b">increase</text></svg></span>
+        <h3 class="ffr-guide-title">Color</h3>
+        <p class="ffr-guide-text">Red means prices declined, blue means they increased. Darker means a bigger change.</p>
+      </div>
+      <div class="ffr-guide-item">
+        <span class="ffr-guide-pic"><span class="ffr-guide-fig"><b>+24.6%</b><span>+4.5%/yr</span></span></span>
+        <h3 class="ffr-guide-title">Two figures</h3>
+        <p class="ffr-guide-text">Total change on top, average yearly rate (CAGR) beneath.</p>
+      </div>
+    </div>
+    <p class="ffr-source">Source: Zillow Home Value Index for single-family homes, by neighborhood. Names, areas and sizes are Zillow's. Cashback estimates are for California, where we work.</p>
   </div>
 </section>
 
@@ -471,7 +481,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 
 <!-- Neighborhood ranking: data, shared page parts, then the page script -->
 <script src="assets/data/us_neighborhoods_data.js" defer></script>
-<script src="assets/js/ffr-common.js?v=2" defer></script>
+<script src="assets/js/ffr-common.js?v=3" defer></script>
 <script src="assets/js/neighborhood-ranking.js?v=2" defer></script>
 
  </body>

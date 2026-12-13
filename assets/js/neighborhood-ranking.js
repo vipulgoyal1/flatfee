@@ -10,7 +10,7 @@
 
   var DEFAULT_CITY = 'San Jose, CA';
   var QUICK = ['San Jose, CA', 'San Francisco, CA', 'Oakland, CA', 'Los Angeles, CA', 'San Diego, CA', 'Sacramento, CA'];
-  // "Neighborhoods shown": small neighborhoods have the jumpiest figures, so the page starts with the larger ones.
+  // "Neighborhood size": small neighborhoods have the jumpiest figures, so the page starts with the larger ones.
   var SHOW = [[10, 'Largest 10'], [25, 'Largest 25'], [50, 'Largest 50'], [0, 'All']];
   // California city pages on this site (file names without .html). Add a name here when a new city page goes live.
   var CITY_PAGES = ['Anaheim', 'Bakersfield', 'Berkeley', 'Chula-Vista', 'Concord', 'Cupertino', 'Dublin', 'Elk-Grove', 'Fremont', 'Fresno',
