@@ -1,6 +1,7 @@
 /* California home appreciation map (Flat Fee Realtor).
-   Values come from assets/data/us_metro_city_data.js (the same file the US city ranking uses, so the
-   monthly data refresh flows through). Boundaries come from assets/data/ca_city_shapes.js.
+   Values come from assets/data/ca_metro_city_data.js: the California rows of the national city file
+   (assets/data/us_metro_city_data.js), written by the same monthly update, so the refresh flows through.
+   If that file is missing the script loads the national file instead. Boundaries come from assets/data/ca_city_shapes.js.
    The map itself is Google Maps; this script only draws the city colors on top of it.
    "Cities shown" sets how large a city must be to appear; on Auto the bar drops as the visitor zooms in.
    A city page can embed a small version: it sets window.FFR_MAP_OPTIONS = { embed: true, city: 'San Jose', onPeriod: fn }
@@ -9,7 +10,9 @@
   'use strict';
 
   var OPT = window.FFR_MAP_OPTIONS || {};
-  var DATA_URL = 'assets/data/us_metro_city_data.js';
+  var DATA_URL = 'assets/data/ca_metro_city_data.js';             // California rows only: about 60 KB to download
+  var NATIONAL_DATA_URL = 'assets/data/us_metro_city_data.js';    // the whole country, about 1.1 MB: used only if the file above is missing
+  function cityData() { return window.CA_METRO_CITY_DATA || window.US_METRO_CITY_DATA || null; }
   var SHAPES_URL = 'assets/data/ca_city_shapes.js';
 
   var PERIODS = [
@@ -20,6 +23,8 @@
     { k: '20y', s: '20 yr', l: '20 years', a: '20-year' },
     { k: '25y', s: '25 yr', l: '25 years', a: '25-year' }
   ];
+  // The period every page opens on: 0 = 1 yr, 1 = 3 yr, 2 = 5 yr, 3 = 10 yr, 4 = 20 yr, 5 = 25 yr. Keep it the same in every appreciation script.
+  var DEFAULT_PERIOD = 0;
   // Falling values use amber, rising values teal; both ramps go light to dark.
   var DIV = ['#854a00', '#ca791d', '#f0b27d', '#85cec2', '#399f91', '#016359'];
   var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
@@ -65,7 +70,7 @@
   ];
 
   var S = {
-    pi: 3, sel: null, all: false,
+    pi: DEFAULT_PERIOD, sel: null, all: false,
     pop: 'auto', level: 0, lim: Infinity, pools: {}, pendingRegion: null, settled: false, settling: false, styleDue: false,
     rows: [], byKey: {}, mapped: [], shapes: {}, state: {},
     view: [], viewIsState: true, cur: null, ordView: [], rankView: {},
@@ -158,7 +163,7 @@
     document.head.appendChild(s);
   }
   function buildRows() {
-    var D = window.US_METRO_CITY_DATA || {}, SH = window.CA_CITY_SHAPES || { features: [] };
+    var D = cityData() || {}, SH = window.CA_CITY_SHAPES || { features: [] };
     var P = SH.precision || 1e5, rows = [];
     SH.features.forEach(function (f) { S.shapes[f[0]] = f; });
     Object.keys(D).forEach(function (metro) {
@@ -402,9 +407,24 @@
     markSelected();
     if (!OPT.embed) { renderCard(); renderLists(); renderTable(); }
   }
+  // The box around a city's largest piece. Islands and far-off annexes (San Francisco's Farallon Islands) would otherwise pull the small map off the city.
+  function mainBox(r) {
+    var sh = S.shapes[r.key];
+    if (!sh || !sh[2]) return r.bb;
+    var P = (window.CA_CITY_SHAPES && window.CA_CITY_SHAPES.precision) || 1e5, best = null, bestArea = -1;
+    decode(sh, P).forEach(function (poly) {
+      var ring = poly[0], a = 0;
+      for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
+      if (Math.abs(a) > bestArea) { bestArea = Math.abs(a); best = ring; }
+    });
+    if (!best) return r.bb;
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    best.forEach(function (p) { if (p[0] < b[0]) b[0] = p[0]; if (p[1] < b[1]) b[1] = p[1]; if (p[0] > b[2]) b[2] = p[0]; if (p[1] > b[3]) b[3] = p[1]; });
+    return b;
+  }
   function embedView(r) {
     // a city page's small map: the city in the middle with its neighbors around it, set directly so it does not depend on when Google draws the map
-    var box = $('ffr-map'), w = (box && box.offsetWidth) || 600, h = (box && box.offsetHeight) || 400, bb = r.bb;
+    var box = $('ffr-map'), w = (box && box.offsetWidth) || 600, h = (box && box.offsetHeight) || 400, bb = mainBox(r);
     var padX = Math.max(0.05, (bb[2] - bb[0]) * 0.3), padY = Math.max(0.04, (bb[3] - bb[1]) * 0.3);
     var my = function (lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); };
     var zx = Math.log(w * 360 / (256 * (bb[2] - bb[0] + 2 * padX))) / Math.LN2;
@@ -658,14 +678,18 @@
     function done(err) {
       if (err) failed = true;
       if (--left) return;
-      if (failed || !window.US_METRO_CITY_DATA) { setMsg('The city data could not be loaded. Please reload the page.'); return; }
+      if (failed || !cityData()) { setMsg('The city data could not be loaded. Please reload the page.'); return; }
       dataLoaded();
     }
     try {
       var want = OPT.embed ? '' : slug(new URLSearchParams(window.location.search).get('region') || '');
       REGIONS.forEach(function (r, i) { if (want && slug(r[0]) === want) S.pendingRegion = i; });
     } catch (err) { S.pendingRegion = null; }
-    if (window.US_METRO_CITY_DATA) done(null); else loadScript(DATA_URL, done);
+    if (cityData()) done(null);
+    else loadScript(DATA_URL, function (err) {
+      if (!err && cityData()) { done(null); return; }
+      loadScript(NATIONAL_DATA_URL, done);
+    });
     if (window.CA_CITY_SHAPES) done(null); else loadScript(SHAPES_URL, done);
     if (window.__ffrMapsAuthFailed) mapsFailed('auth');
     else if (window.__ffrMapsReady) mapsReady();

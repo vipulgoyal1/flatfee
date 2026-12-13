@@ -38,6 +38,7 @@ from zillow_pipeline import (  # noqa: E402
 CITY_SOURCE = REPO_ROOT / "data" / "zillow" / "raw" / "City_zhvi_uc_sfr_tier_0.33_0.67_sm_sa_month.csv"
 NEIGHBORHOOD_SOURCE = REPO_ROOT / "data" / "zillow" / "raw" / "Neighborhood_zhvi_uc_sfr_sm_sa_month.csv"
 CITY_ASSET = REPO_ROOT / "assets" / "data" / "us_metro_city_data.js"
+CALIFORNIA_CITY_ASSET = REPO_ROOT / "assets" / "data" / "ca_metro_city_data.js"
 NEIGHBORHOOD_ASSET = REPO_ROOT / "assets" / "data" / "us_neighborhoods_data.js"
 MANIFEST_PATH = REPO_ROOT / "data" / "zillow" / "processed" / "ranking-pages-manifest.json"
 HUB_PAGE = REPO_ROOT / "Appreciation-Rankings-Hub.html"
@@ -46,6 +47,7 @@ REGIONAL_PAGES = (
     REPO_ROOT / "Southern-CA-City-Appreciation-Ranking.html",
 )
 CITY_PREFIX = "window.US_METRO_CITY_DATA="
+CALIFORNIA_CITY_PREFIX = "window.CA_METRO_CITY_DATA="
 NEIGHBORHOOD_PREFIX = "window.US_NEIGHBORHOOD_DATA="
 RAW_DATA_PATTERN = re.compile(r"(\s*const\s+rawData\s*=\s*)(\[.*?\])(\s*;)", re.DOTALL)
 FORWARD_PATTERN = re.compile(r'<meta\s+http-equiv="refresh"', re.IGNORECASE)
@@ -391,6 +393,24 @@ def flatten(payload: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     return [row for rows in payload.values() for row in rows]
 
 
+def california_city_subset(
+    payload: dict[str, list[dict[str, Any]]],
+) -> dict[str, list[dict[str, Any]]]:
+    """Return the California rows of the national city asset, grouped the same way.
+
+    The California appreciation map and the small maps on the 43 city pages draw
+    only California cities, so they load this subset instead of the much larger
+    national file. It is derived from the national asset in the same run and
+    never edited by hand.
+    """
+    subset: dict[str, list[dict[str, Any]]] = {}
+    for metro, rows in payload.items():
+        california_rows = [row for row in rows if row.get("state") == "CA"]
+        if california_rows:
+            subset[metro] = california_rows
+    return subset
+
+
 def write_atomic(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
@@ -417,8 +437,10 @@ def build_update() -> tuple[dict[Path, str], dict[str, Any], dict[str, Any]]:
         original_neighborhood, neighborhood_rows, neighborhood_dates, latest_date
     )
 
+    california_city = california_city_subset(updated_city)
     outputs: dict[Path, str] = {
         CITY_ASSET: dump_js_asset(CITY_PREFIX, updated_city),
+        CALIFORNIA_CITY_ASSET: dump_js_asset(CALIFORNIA_CITY_PREFIX, california_city),
         NEIGHBORHOOD_ASSET: dump_js_asset(NEIGHBORHOOD_PREFIX, updated_neighborhood),
     }
     flags = review_flags("us_cities", flatten(original_city), flatten(updated_city))
@@ -471,6 +493,10 @@ def build_update() -> tuple[dict[Path, str], dict[str, Any], dict[str, Any]]:
         },
         "outputs": {
             "us_cities": city_report,
+            "california_cities": {
+                "records": len(flatten(california_city)),
+                "metros": len(california_city),
+            },
             "us_neighborhoods": neighborhood_report,
             "regional_pages": regional_report,
         },

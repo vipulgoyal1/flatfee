@@ -7,7 +7,7 @@
   var F = window.FFR, data = window.CITY_PAGE_DATA;
   if (!F || !data) return;
   var P = F.PERIODS;
-  var S = { pi: 3, sel: null, marks: [], mapAsked: false, rows: [] };
+  var S = { pi: F.DEFAULT_PERIOD, sel: null, marks: [], mapAsked: false, rows: [] };
 
   function $(id) { return document.getElementById(id); }
 
@@ -44,7 +44,9 @@
     });
     var lg = $('ffr-hood-legend');
     if (lg) { lg.hidden = ord.length < 2; F.legend(lg, 'Change in typical home value, ' + p.l, cls, 'Colors compare the ' + ord.length + ' neighborhoods listed.'); }
-    F.rankTable($('ffr-hood-head'), $('ffr-hood-body'), ord, {
+    // every neighborhood stays in the table; the ones without history for this period follow the ranked ones, unranked
+    var rest = S.rows.filter(function (r) { return r.r[pi] == null; });
+    F.rankTable($('ffr-hood-head'), $('ffr-hood-body'), ord.concat(rest), {
       pi: pi, nameTitle: 'Neighborhood', second: null,
       rank: function (r) { return rank[r.i]; }, name: function (r) { return r.name; }, values: function (r) { return r.r; }, rates: function (r) { return r.c; },
       price: function (r) { return r.price; }, color: color, isOn: function (r) { return r.i === S.sel; }, onPick: pick, onPeriod: function (j) { setPeriod(j); }
@@ -63,7 +65,7 @@
     var engine = document.createElement('script');
     engine.src = box.getAttribute('data-engine');
     engine.onerror = function () { mapFailed(box); };
-    engine.onload = function () { var m = window.FFRAppreciationMap; if (m && m.setPeriod && S.pi !== 3) m.setPeriod(S.pi); };
+    engine.onload = function () { var m = window.FFRAppreciationMap; if (m && m.setPeriod) m.setPeriod(S.pi); };      // a period chosen before the map loaded
     document.body.appendChild(engine);
     var google = document.createElement('script');
     google.async = true; google.src = window.FFR_MAPS_URL;

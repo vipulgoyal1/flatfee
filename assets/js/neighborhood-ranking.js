@@ -19,7 +19,7 @@
     'San-Jose', 'San-Luis-Obispo', 'San-Mateo', 'San-Ramon', 'Santa-Ana', 'Santa-Barbara', 'Santa-Clara', 'Santa-Clarita', 'Santa-Cruz',
     'Santa-Rosa', 'Stockton', 'Sunnyvale', 'Ventura'];
 
-  var S = { pi: 3, key: null, show: 25, sel: -1, more: 15, keys: [], cache: {}, nat: {}, mark: null };
+  var S = { pi: F.DEFAULT_PERIOD, key: null, show: 25, sel: -1, more: 15, keys: [], cache: {}, nat: {}, mark: null };
 
   function $(id) { return document.getElementById(id); }
   function data() { return window.US_NEIGHBORHOOD_DATA || {}; }

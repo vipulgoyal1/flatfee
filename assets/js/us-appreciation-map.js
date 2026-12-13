@@ -33,6 +33,8 @@
     { k: '20y', s: '20 yr', l: '20 years', a: '20-year' },
     { k: '25y', s: '25 yr', l: '25 years', a: '25-year' }
   ];
+  // The period every page opens on: 0 = 1 yr, 1 = 3 yr, 2 = 5 yr, 3 = 10 yr, 4 = 20 yr, 5 = 25 yr. Keep it the same in every appreciation script.
+  var DEFAULT_PERIOD = 0;
   // Falling values use amber, rising values teal; both ramps go light to dark.
   var DIV = ['#854a00', '#ca791d', '#f0b27d', '#85cec2', '#399f91', '#016359'];
   var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
@@ -62,7 +64,7 @@
   ];
 
   var S = {
-    pi: 3, sel: null, hover: null, shown: 15,
+    pi: DEFAULT_PERIOD, sel: null, hover: null, shown: 15,
     pop: 'auto', level: AUTO_STEPS[0][1], lim: Infinity, pools: {},
     rows: [], byKey: {}, located: [], nat: {}, stateBox: {}, tileSet: {}, tiles: {}, tileQueue: [], tileBusy: 0,
     view: [], viewIsAll: true, viewSig: '', med: null, cur: null, ordView: [], rankView: {},

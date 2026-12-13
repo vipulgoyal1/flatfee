@@ -572,6 +572,10 @@
         }
       ]
     },
+    "california_cities": {
+      "records": 878,
+      "metros": 34
+    },
     "us_neighborhoods": {
       "records": 20788,
       "matched": 20742,

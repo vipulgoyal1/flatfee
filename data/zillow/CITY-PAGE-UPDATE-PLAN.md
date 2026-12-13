@@ -27,6 +27,32 @@ The approved copy and membership snapshot is
 hashes before writing. A wording change therefore stops the update instead of
 being overwritten or silently adopted.
 
+## Page layout (owner-approved December 2026)
+
+All 43 pages share one layout. Three parts of it are drawn by scripts from data
+the pipeline already produces, so a refresh needs no new step:
+
+- The small appreciation map beside the intro (`id="ffr-mini"`) reuses
+  `assets/js/ca-appreciation-map.js` and reads
+  `assets/data/ca_metro_city_data.js` (the California rows of the national city
+  asset, written by `scripts/update_ranking_pages.py`) and
+  `assets/data/ca_city_shapes.js`. It loads only when it nears the screen.
+- On the 34 pages with a Neighborhood Ranking section, the period buttons,
+  Fastest/Slowest bars and ranked table (`id="ffr-hood"`) are drawn by
+  `assets/js/city-page-v2.js` from the page's own
+  `assets/data/city-pages/<slug>.js`. The older shared script
+  `assets/js/city-page-data.js` still draws the price chart.
+- Shared look and page parts: `assets/css/ffr.css` and
+  `assets/js/ffr-common.js`. The Google Maps address is in
+  `assets/js/ffr-maps-key.js`.
+
+The static markup of these parts is protected copy like the rest of the page.
+Inside the neighborhood block it must never contain a number followed by the
+word "neighborhoods", because the updater rewrites every such count there. All
+appreciation pages open on the same period, set by `DEFAULT_PERIOD` in
+`ffr-common.js`, `ca-appreciation-map.js` and `us-appreciation-map.js`; keep
+the three equal.
+
 ## Numerical data contract
 
 - Price changes and charts: City single-family ZHVI, smoothed and seasonally
@@ -63,8 +89,8 @@ being overwritten or silently adopted.
   unavailable message; routine updates may not add or remove that section.
 - No headings, labels, descriptions, links, FAQs, service copy, navigation, or
   footer text changes in the update diff.
-- San Jose's ranking paragraph and Rankings Hub sentence receive an explicit
-  regression check.
+- San Jose's ranking paragraph, the note under its ranked table and its link to
+  the national neighborhood ranking receive an explicit regression check.
 
 Any proposed accuracy or terminology improvement must be given to the owner as
 a separate approve-or-deny list. Do not bundle copy changes into a data refresh.

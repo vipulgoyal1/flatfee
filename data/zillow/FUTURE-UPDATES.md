@@ -107,6 +107,7 @@ Run the commands from the repository root in PowerShell.
    python -m unittest discover -s scripts -p "test_*.py" -v
    node --check assets/js/city-page-data.js
    node --check assets/data/us_metro_city_data.js
+   node --check assets/data/ca_metro_city_data.js
    node --check assets/data/us_neighborhoods_data.js
    node --check assets/data/ca_cities_zhvi_data.js
    node --check assets/js/us_city_rankings_flexible.js
@@ -183,8 +184,12 @@ record membership during a numerical refresh.
 
 As of December 2026 the Bay Area, Southern California, and U.S. city ranking
 pages are small forwarding pages. They send visitors to
-`California-Appreciation-Map.html` and `US-Appreciation-Map.html`, which read
-`assets/data/us_metro_city_data.js` directly, so the national city asset is
+`California-Appreciation-Map.html` and `US-Appreciation-Map.html`. The U.S. map
+reads `assets/data/us_metro_city_data.js` directly. The California map and the
+small maps on the 43 city pages read `assets/data/ca_metro_city_data.js`, the
+California rows of that national asset, which `scripts/update_ranking_pages.py`
+writes in the same run (about 0.3 MB instead of 6 MB; if it is ever missing
+the map script loads the national file instead). So the national city asset is
 still the data those visitors see. `scripts/update_ranking_pages.py` skips a
 regional page that forwards and records it as `forwarded` in the manifest. Do
 not restore the old tables or remove the forwarding pages during a refresh.
@@ -196,6 +201,15 @@ The two map pages, their scripts (`assets/js/us-appreciation-map.js`,
 files stay valid as long as city membership in the national asset is unchanged,
 which the updater already enforces. Footer and hub links to the maps are
 owner-approved copy; the city-page copy contract was recaptured for them.
+
+The neighborhood ranking page (`US-Neighborhood-Appreciation-Ranking.html`) was
+rebuilt in December 2026. It holds no inline data or table:
+`assets/js/neighborhood-ranking.js` draws it from
+`assets/data/us_neighborhoods_data.js` and opens on San Jose, so the updater's
+check that San Jose's neighborhood ranking has data still matters. It shares
+`assets/css/ffr.css` and `assets/js/ffr-common.js` with the city pages (see
+`CITY-PAGE-UPDATE-PLAN.md`). The city pages it links to are the `CITY_PAGES`
+list in that script; add a name there when a new city page goes live.
 
 After completing the Zillow download, preview and apply a ranking refresh with:
 

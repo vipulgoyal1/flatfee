@@ -270,6 +270,7 @@
 }
 </style>
 <link rel="stylesheet" href="assets/css/city-mls-dashboard.css">
+<link rel="stylesheet" href="assets/css/ffr.css?v=1">
 </head>
 <body>
 
@@ -354,8 +355,20 @@
         <p>From established central neighborhoods to newer outer sections, Salinas offers distinct submarkets with different commute and home-style tradeoffs. Buyers typically do best when they evaluate each area on daily livability, not just headline pricing.</p>
       </div>
       <div class="col-lg-6">
-        <div class="map-wrapper">
-          <iframe src="https://maps.google.com/maps?q=Salinas%2C+CA&amp;output=embed" allowfullscreen="" loading="lazy"></iframe>
+        <div class="ffr-mini" id="ffr-mini" data-city="Salinas, Monterey County" data-engine="assets/js/ca-appreciation-map.js?v=7">
+          <div class="ffr-ctl-group">
+            <span class="ffr-ctl-label">Appreciation over</span>
+            <div class="ffr-periods" data-ffr-periods role="group" aria-label="Appreciation over"></div>
+          </div>
+          <div class="ffr-mapwrap" id="ffr-mapwrap">
+            <div id="ffr-map" class="ffr-minimap" aria-label="Map of Salinas and nearby cities. Each city is shaded by the change in its typical home value over the chosen period."></div>
+            <div id="ffr-tip" hidden></div>
+          </div>
+          <div class="ffr-mapmsg" id="ffr-mapmsg" hidden></div>
+          <div class="ffr-mini-foot">
+            <div class="ffr-legend" id="ffr-legend"></div>
+            <a class="ffr-btn ffr-btn-line" href="California-Appreciation-Map.html?city=Salinas">Open the full map</a>
+          </div>
         </div>
       </div>
     </div>
@@ -522,46 +535,31 @@
       </div>
       <div class="col-lg-7">
         <p class="ranking-sub">Which Salinas neighborhoods have appreciated the most over the last few years? We cover the top 48 neighborhoods by population over the last 1, 3, 5, 10, 20 and 25 years. All data has been taken from Zillow for single family homes, and the interactive table allows sorting by any column so you can compare total return and CAGR side by side across different periods.</p>
-        <div class="ranking-tip-badge">
-          <span class="ranking-tip-icon">&#8597;</span>
-          <span>Click any column header to sort &mdash; or visit our <a href="Appreciation-Rankings-Hub.html">Appreciation Rankings Hub</a> to explore more regions of California and the US.</span>
-        </div>
       </div>
     </div>
   </div>
 </section>
 
-<div id="custom-html-75">
-  <div id="bayarea-appreciation-table">
-    <table id="dataTable">
-      <thead id="originalHeader">
-        <tr>
-          <th class="sortable" data-column="city">(SIZE RANK) NEIGHBORHOOD</th>
-          <th class="sortable number" data-column="total_return_1y">1 Year</th>
-          <th class="sortable number" data-column="total_return_3y">3 Year</th>
-          <th class="sortable number" data-column="total_return_5y">5 Year</th>
-          <th class="sortable number" data-column="total_return_10y">10 Year</th>
-          <th class="sortable number" data-column="total_return_20y">20 Year</th>
-          <th class="sortable number" data-column="total_return_25y">25 Year</th>
-          <th class="sortable" data-column="typical_price">Price Index</th>
-        </tr>
-      </thead>
-      <thead id="stickyHeader" class="sticky-clone">
-        <tr>
-          <th class="sortable" data-column="city">(SIZE RANK) NEIGHBORHOOD</th>
-          <th class="sortable number" data-column="total_return_1y">1 Year</th>
-          <th class="sortable number" data-column="total_return_3y">3 Year</th>
-          <th class="sortable number" data-column="total_return_5y">5 Year</th>
-          <th class="sortable number" data-column="total_return_10y">10 Year</th>
-          <th class="sortable number" data-column="total_return_20y">20 Year</th>
-          <th class="sortable number" data-column="total_return_25y">25 Year</th>
-          <th class="sortable" data-column="typical_price">Price Index</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
+<section class="ffr-hood" id="ffr-hood">
+  <div class="container">
+    <div class="ffr-controls">
+      <div class="ffr-ctl-group">
+        <span class="ffr-ctl-label">Appreciation over</span>
+        <div class="ffr-periods" data-ffr-periods role="group" aria-label="Appreciation over"></div>
+      </div>
+      <a class="ffr-btn ffr-btn-line" href="US-Neighborhood-Appreciation-Ranking.html?city=Salinas%2C%20CA">Neighborhoods in other cities</a>
+    </div>
+    <section class="ffr-card ffr-lists" id="ffr-hood-lists" hidden></section>
+    <div class="ffr-legend" id="ffr-hood-legend" hidden></div>
+    <div class="ffr-tablewrap">
+      <table class="ffr-table">
+        <thead id="ffr-hood-head"></thead>
+        <tbody id="ffr-hood-body"></tbody>
+      </table>
+    </div>
+    <p class="ffr-table-note">Each figure is the total change in typical home value over the period, with the average yearly rate (CAGR) beneath it. Choose a period heading to re-rank.</p>
   </div>
-</div>
+</section>
 
 
 <!-- =====================================================
@@ -684,7 +682,7 @@
           <li><a href="Los-Angeles.html">Los Angeles, CA</a></li>
           <li><a href="San-Diego.html">San Diego, CA</a></li>
           <li><a href="Sacramento.html">Sacramento, CA</a></li>
-          <li><a href="locations.html">See More</a></li>
+          <li><a href="locations.html">See All Locations</a></li>
         </ul>
       </div>
       <div class="col-6 col-md-6 col-lg-3 mb-4">
@@ -730,6 +728,11 @@
 <script src="assets/data/mls/salinas.js"></script>
 <script src="assets/js/san-jose-mls-v3-charts.js"></script>
 <!-- END CITY MLS CHARTS -->
+
+<!-- City page: small appreciation map and neighborhood ranking -->
+<script src="assets/js/ffr-maps-key.js?v=1"></script>
+<script src="assets/js/ffr-common.js?v=2"></script>
+<script src="assets/js/city-page-v2.js?v=2"></script>
 
 <!-- Default Statcounter code -->
 <script type="text/javascript">var sc_project=13140329; var sc_invisible=1; var sc_security="04536c4a";</script>

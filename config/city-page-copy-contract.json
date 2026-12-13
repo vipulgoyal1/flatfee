@@ -11,10 +11,10 @@
   "cities": {
     "anaheim": {
       "page": "Anaheim.html",
-      "page_copy_sha256": "a33c98e3798904f7d95715bc54dfd30a73cd3b1f9f61c2694d153ad3a0dee07e",
+      "page_copy_sha256": "c6623eb654dd95ce24bdc6bf0d6f8d1c159502395e992e5da05d941a5e16f75b",
       "stats_copy_sha256": "32bac03f2663afb852a42d01f73c98ff3df05ae5c2a4de94ecf448e47f9f7eb5",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "0138d012e81ce99d7ca77accb70c0421316ddccb41b6c0234f03617efacd5ba6",
+      "neighborhood_copy_sha256": "d1350f5c79a0f5372376d4290063344c558b4f4ea226b2373155ce806529e1ec",
       "neighborhoods": [
         "West Anaheim",
         "Northeast Anaheim",
@@ -28,10 +28,10 @@
     },
     "bakersfield": {
       "page": "Bakersfield.html",
-      "page_copy_sha256": "0db8b9fd4631f10bda18b186d1c1131ca212f08cb9dadefe6a24ccbccb390120",
+      "page_copy_sha256": "7e10e09e556f7b456063f948ed33f9843b1cc7652f8c94631193da1d3e585741",
       "stats_copy_sha256": "220409964f8afb74c22c4a57cb8c58bee16b9bf10694005a140be30288b26ec0",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "d3c457ca7210677525232f448b791a0922bfededc8226047d9f984176b33b61b",
+      "neighborhood_copy_sha256": "80c788a39189bf84881bc0536c438524d64a1226f0d41e2a0a4298d6b5db876a",
       "neighborhoods": [
         "Oleander Sunset",
         "Rio Bravo",
@@ -100,10 +100,10 @@
     },
     "berkeley": {
       "page": "Berkeley.html",
-      "page_copy_sha256": "9e06a49a76742c9746b702ff0bc009962f43196b1dab598d5c14e2dff9607c1b",
+      "page_copy_sha256": "f5cfd6972d8d8e87ee571e5d7aabe12eb0ce054a9889ffd0df68436f5052390d",
       "stats_copy_sha256": "ee0a5a80ecd82216c99ae7d077078639c388bc97b544b7bcba354efa271ce832",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "704a0caffbdfc2283a759cb9536cc5be89f52e766c84250a4ebbfb67509d0d53",
+      "neighborhood_copy_sha256": "1116ff887be7a2aed5da9dca83231991376a04825bb086df10d6c314272ddfb1",
       "neighborhoods": [
         "Telegraph",
         "Ashby",
@@ -124,10 +124,10 @@
     },
     "chula-vista": {
       "page": "Chula-Vista.html",
-      "page_copy_sha256": "fcd9d7e4b84692d9dd7cd8e67150bc1d36f760dbcefd72c7acf4f9e356bc3e6e",
+      "page_copy_sha256": "478b84c2225fd4954a4f01280aebbc5a270044246506b1fbe1f2ec4729fbccf6",
       "stats_copy_sha256": "d5510cfb4fd9345671e3b18c22fba4d8ced0856daedffb011be7af01fff5fb8d",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "b763827fe38c3178bca5554b5dc584a1761e1da4fffa4b167654495057304448",
+      "neighborhood_copy_sha256": "8ba4f9cec29f838763ff12b59fcbcd40f76184568c55f93e909572ee3d929032",
       "neighborhoods": [
         "Southwest",
         "Northwest",
@@ -157,10 +157,10 @@
     },
     "concord": {
       "page": "Concord.html",
-      "page_copy_sha256": "d4b2d355b640e489177d2c8a7e5c8772b76b62cb27345229522c680c4a16b0e6",
+      "page_copy_sha256": "4c3640c204c6eebfa775a1f599801222fbe6a10cef58bfc095e6750aec59890d",
       "stats_copy_sha256": "ab17a20998b6662df292b4b57a930556834f2f35c4d5fce1970e24212ba67366",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "3c76bb01e5d04e8e0510d129fe8fce61ea869fca5b290a3e0842883a96132ecb",
+      "neighborhood_copy_sha256": "1372da0f1bc5022d2a53bf4573d44785ac696d50eb501bb6e366e16c58b2fb86",
       "neighborhoods": [
         "Clayton Valley",
         "Four Corners",
@@ -172,10 +172,10 @@
     },
     "cupertino": {
       "page": "Cupertino.html",
-      "page_copy_sha256": "8798568fb8773622a58603388df50110145c89342b23598663d57c510120f2c6",
+      "page_copy_sha256": "01f30beefe71d140f68dcb1aaab9b25498899e41b3c1d43046028fc837648938",
       "stats_copy_sha256": "2b0feba088f59eaa58155a7ca19c91a816db6f6a1b47adf77d335c31960ad4c1",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "e4762871fbc0b8ad6ab90419b28b90bc8798c83bdf8ea0620c7df214628ff214",
+      "neighborhood_copy_sha256": "23cdc5e09a3a465ba6fa08c4b10e132b09391a8dc7037008077dc53bbb2dee10",
       "neighborhoods": [
         "South Blaney",
         "Monta Vista North",
@@ -193,7 +193,7 @@
     },
     "dublin": {
       "page": "Dublin.html",
-      "page_copy_sha256": "bbfa999f294b442615990605729bacc6bc294b886cc0af474f61ed3179972070",
+      "page_copy_sha256": "e87ee09917ea628019367e5ec06bb53be5889e3da7445bdfc32022a376561437",
       "stats_copy_sha256": "5cb4e2b04a88ac92f757086545750b5d1d4f9e4ec366da530c8a73899cb5f8a6",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -201,10 +201,10 @@
     },
     "elk-grove": {
       "page": "Elk-Grove.html",
-      "page_copy_sha256": "b58bbe48f34f6c8d2de2ac3db84939a48c10468c78a070ee2a2174ab5ec1521d",
+      "page_copy_sha256": "cd3df89a586b8d4bd4b758422e0ac25dc561403953ca3edfdbbd617a8cd7b87d",
       "stats_copy_sha256": "35b26d44f0b0bd6a8df091056deb92642109e465506e2d7f937e05cf5b42e2a1",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "e8959cf94fbf76e0946d468fa8e91a833ee3393167db38c2b5fa1769bf019c7a",
+      "neighborhood_copy_sha256": "31ee7663684cbeadccff207d7606a1764f9d9fa7f576c1dfbfdd28425e8fa028",
       "neighborhoods": [
         "North Laguna Creek",
         "Laguna West",
@@ -232,10 +232,10 @@
     },
     "fremont": {
       "page": "Fremont.html",
-      "page_copy_sha256": "44087e8ef439646e3d41f284254ec6b49dc3791a532d1bda3759d0212674a8bb",
+      "page_copy_sha256": "5410328c0243d4e7ff39ec1af1141cec51dce85d84c702e4354bd46dbfea2409",
       "stats_copy_sha256": "799380862262be235c38f5eda10f965a9cf3fc72aca3c396e17c992359c633f7",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "b3d62142928ebb16b1139b61f884804591608778d4803c5de087a830e5a3cdad",
+      "neighborhood_copy_sha256": "eac5ab8dd5cb608051b0f6568053d43432dd107efa48c74fc34da3875ebfacf5",
       "neighborhoods": [
         "Downtown",
         "Ardenwood",
@@ -268,10 +268,10 @@
     },
     "fresno": {
       "page": "Fresno.html",
-      "page_copy_sha256": "31f15109bd8c95ff1850c4b27ec68e7fcbec38dd68e276b09a8fe45fd18edb51",
+      "page_copy_sha256": "2868cb6d32df5f742fa1521ffc68e64e0dae224414a30bfa084b02d94ff679f4",
       "stats_copy_sha256": "2bc3b8813a0bb5cfd400978862465d2eaf740223f7ef97384e36e2f8a0ba28a6",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "cd3a4d78722f0e9007992cce5e1ab706654eb79fce2b88dc9b6bb0856d1d95a8",
+      "neighborhood_copy_sha256": "95ae68410e72f09bb0452069d1f7416c71bc2652563536ada6f23d97c19c6f3d",
       "neighborhoods": [
         "Roosevelt",
         "Bullard",
@@ -290,10 +290,10 @@
     },
     "glendale": {
       "page": "Glendale.html",
-      "page_copy_sha256": "65ed06d4c71fd6003551161b6c3284da9b2dd765ddd3eb198439ef332660f131",
+      "page_copy_sha256": "1aaae581b2117a5e3986d27bbbd7a22b37b4332aa043a240dea9ccc16002e8fa",
       "stats_copy_sha256": "90932477c177029c2d44f287fd495bf0eff79de8a9754acd9b7e188de953f1d1",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "1d08ba0e2553f47a0c1c26f11fa1fcd305bdb789fadc3be01c4ca1f1583814a5",
+      "neighborhood_copy_sha256": "3bdc3bf8244d65acb30eb94e080915695e1ecb51ad2458a66bdc36d7b8e04795",
       "neighborhoods": [
         "Citrus Grove",
         "City Center",
@@ -332,10 +332,10 @@
     },
     "hayward": {
       "page": "Hayward.html",
-      "page_copy_sha256": "d0658e97001d0febabf56590c7d9b9eaf5c0de1a7ef4225e232e3d8145d08084",
+      "page_copy_sha256": "6995734d7cc05e3f8e653d155aceff25caa3f8ccb31cf1e255d3f47258da4be2",
       "stats_copy_sha256": "eacb2c1ac7751318876c3bafdf75d1c86908a4b17b5b290b6fd763afbac16a5c",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "bc37040a76ad855e2bba655eba8d0ce2bbc9ada4dccb208474a62c8e13f801d1",
+      "neighborhood_copy_sha256": "cec95b832d201770a5c571a42139bc7b976eed046406f5ea12342d98a9f1dcdb",
       "neighborhoods": [
         "Harder-Tennyson",
         "Cherryland",
@@ -359,10 +359,10 @@
     },
     "huntington-beach": {
       "page": "Huntington-Beach.html",
-      "page_copy_sha256": "778ea88308cad77813554d73f6a158d77d47ef803a50ad1643d11aff2c9b7903",
+      "page_copy_sha256": "f850c3212a136ed06fc1f4dcb3c424797d79558aca77262254a1dd0761de17dc",
       "stats_copy_sha256": "aedc967506f7ad9d87bcf564cbd3edac67c8782f03db6aa1d2cd7b6ad8a7f32f",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "42a81b3c3b6dcd301927477682e834c7c51917d295f744404d8dfb438300e424",
+      "neighborhood_copy_sha256": "525573d6dcbff14eb4ad5acba813cf8bdc8d06b21b6245dd48c9f9ee536d1f65",
       "neighborhoods": [
         "Downtown",
         "Huntington Harbour",
@@ -397,10 +397,10 @@
     },
     "irvine": {
       "page": "Irvine.html",
-      "page_copy_sha256": "db33f84fe58a022f6e8567a7ebe918fb0790d8e5da733050227e89b89174103a",
+      "page_copy_sha256": "b37364e4f08120fa718e90fc1b8cc880702129bdd23fa8c98f090596eace41fd",
       "stats_copy_sha256": "675abdbc2ed4696a62ca105126e60a14b31b3acb59945ea4d3ccbb8b7e570f43",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "520ff02d2aa883d1e0921aa7b3ed9602e021cd830ccb00f1cdcc39d067438edc",
+      "neighborhood_copy_sha256": "ee48e1b4e791c72a4c69a6478dd469649c8b0db652688d4ef6c0f3a45e08c727",
       "neighborhoods": [
         "Woodbridge",
         "West Park",
@@ -431,7 +431,7 @@
     },
     "livermore": {
       "page": "Livermore.html",
-      "page_copy_sha256": "4fe3f9ee6cdbc89681d2715fa402b96237ced8225c90d353ac706ac752537403",
+      "page_copy_sha256": "9a3fd71f40fd9c0838d7fa9a579238b69bfeb1a2e81df8317022aa57a98e4a13",
       "stats_copy_sha256": "5677b755eba120915a62575bddcaf95cfe4b00b215a842d23ad095a1d722b84c",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -439,10 +439,10 @@
     },
     "long-beach": {
       "page": "Long-Beach.html",
-      "page_copy_sha256": "af81c956a163db9a0195baf83f21c2e8fc2cb718c090d111466fb1e2af40749c",
+      "page_copy_sha256": "23d64d2f387b20644aafd780738a369c62ff377ec80b03669ad1246584947347",
       "stats_copy_sha256": "421918a6149e47067c72eda49aeec623b0b465bb214be7d1e7c84fd1e0c01c22",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "e8d6a2db053fbb39acd31c051d07dbcb6efe694fda92cfab3a2aa995b735f668",
+      "neighborhood_copy_sha256": "eba9a2757d3d32c67efdbefe219a601dcb787d3b298afcfafb4f9bf88a1fd9fe",
       "neighborhoods": [
         "North Long Beach",
         "West Side",
@@ -491,10 +491,10 @@
     },
     "los-angeles": {
       "page": "Los-Angeles.html",
-      "page_copy_sha256": "1328c5666001327e790e1b7ebf33ca12fa8f54114e5f58f6e723ba93b9fafcbb",
+      "page_copy_sha256": "d29d6cd3c8fd681c7c496704d2b7635f165e9874477f09786c7108d1573f77bc",
       "stats_copy_sha256": "08d4d82d7d9b57e39e488bb332e0a9e51fd533d99d54d00f81109557612d878e",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "081771ac11037aac506e938fc1787e1a3c2d1874d235867c2abb0e88def95443",
+      "neighborhood_copy_sha256": "9e3e6324114b88d972ead33c5acf9862190df5ec753efa1c20717d88abc54660",
       "neighborhoods": [
         "South Los Angeles",
         "Southeast Los Angeles",
@@ -550,7 +550,7 @@
     },
     "los-gatos": {
       "page": "Los-Gatos.html",
-      "page_copy_sha256": "f0b481892481944b0a54625ea56c12da91cdd06335fff741ba6b33e2cee2633f",
+      "page_copy_sha256": "8d3cc19e9b509296e2baefda66828f7ce2ca4f178bb63024a2c5bb3d07ee32e5",
       "stats_copy_sha256": "8afb116f39877650de879df22b40976a560bf44c62235d44963357c6ad34de59",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -558,17 +558,17 @@
     },
     "milpitas": {
       "page": "Milpitas.html",
-      "page_copy_sha256": "1b261d7d6ad78f59c7169aed6baa22d9449da06e597d5f0c0ec5bc88f0cf9620",
+      "page_copy_sha256": "5a4514f256b628f69ef51768db5f4066f1092562c28fb182958902bdc71d7cd0",
       "stats_copy_sha256": "3e8c92e0140df4d3ec94b98441cd98fbfc67ca1919044ea13a7dde0f2d6e2681",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "f196ce87f1a24ea70b42b1c3f8304d6022bdf8a7ff5b127dffa449da1778882d",
+      "neighborhood_copy_sha256": "7eab55d3d2a421b0e971b95f18c172f611bd4986e3feb2aacf7040605eec2fab",
       "neighborhoods": [
         "Sunny Hills"
       ]
     },
     "modesto": {
       "page": "Modesto.html",
-      "page_copy_sha256": "81a8a96b70bbe6ec4b7168bd76c37310b8973ff10253cad0def5688c88ad6676",
+      "page_copy_sha256": "88e6aa9ea07b83db27a11fa5fac31969e6aa9ea0aa57673200fd76d573db830d",
       "stats_copy_sha256": "67e5ee85cf2c49f544ce52be5b9629fd9aa5ca4cf0bbba81743795b543eb3ee0",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -576,10 +576,10 @@
     },
     "oakland": {
       "page": "Oakland.html",
-      "page_copy_sha256": "a8429a3c371d1d6a13174ccbb6cbe9337687e5d747749d868311f3521f000694",
+      "page_copy_sha256": "4e75e0cbd54f651200a6176fc25bb95f1f1676f8bc1d56c9d4969f9f65307ca9",
       "stats_copy_sha256": "2bb8b494568fe988e5b69475c562db8b5b6b56493c2d97d93e0f613d27af3107",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "f2ba4e8de6c3d211797e05e18eb27c2fa7cf3b7e736cc1cef0099dee8d38eed2",
+      "neighborhood_copy_sha256": "6697cef69830b715a08383c6556c2507472ffaec7315b51c917ba039067b8be9",
       "neighborhoods": [
         "Havenscourt",
         "Adams Point",
@@ -635,10 +635,10 @@
     },
     "palo-alto": {
       "page": "Palo-Alto.html",
-      "page_copy_sha256": "552ccb077b82626480cbb74c8dd69e4a217196116e5b3722bd53b4e38586443c",
+      "page_copy_sha256": "f3c7381b91049c2fc7806397afef200ae3fd21afeb6641f17029698e942909aa",
       "stats_copy_sha256": "82eb80799fc61d9632659b08aa6c88962900687ccebc35aa758f615e68f7bf66",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "2ece969939200fa6c4276b9664ef2724f634906e0f124912a89e4acdd8cc8c38",
+      "neighborhood_copy_sha256": "62121568ca1ed65c25519b355ee6e353c690fa3bbcd3a91025c9b6f8e1f8611e",
       "neighborhoods": [
         "Midtown",
         "Crescent Park",
@@ -672,10 +672,10 @@
     },
     "pasadena": {
       "page": "Pasadena.html",
-      "page_copy_sha256": "9907a87e78ca44e086d769a541075596a1f01b4ad9bd3aa3d2da7cd204fdb32c",
+      "page_copy_sha256": "e735d1efd887e343d90e2ee33a6f5a5a9bbcf8fc2cc6e46eed99942b7d49aead",
       "stats_copy_sha256": "14ec81cf8c7ad445d49b90cc52e8ba79ecb907eb3981bdd7964c0f1c358c2182",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "dfc72b054b25e5b56f1aaa6289acfbcc5db63ccfb3fc8c2c7d813add65473fb9",
+      "neighborhood_copy_sha256": "5e84afa731dbf5d83e0dbcdedf9c233f885d274143c518e3f6fec89bb5bb2a4e",
       "neighborhoods": [
         "North Central",
         "South",
@@ -690,7 +690,7 @@
     },
     "pleasanton": {
       "page": "Pleasanton.html",
-      "page_copy_sha256": "fdb88db8304d1c3860b98eee0c09ad638bdd045184b7920be0b20c83c4ca0f00",
+      "page_copy_sha256": "fee718b95d462c6c0bf826881814b667b4b8f6959afc50e55685a8a8218e7080",
       "stats_copy_sha256": "f12e8047066a583f5efd7deaeb02c7618091b9331a14512b8ebccd25c3de8dd8",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -698,10 +698,10 @@
     },
     "riverside": {
       "page": "Riverside.html",
-      "page_copy_sha256": "7562c7b1685d5e6b5d827a842973e7cc2f65adc06bf920ea08471c9d8cb659df",
+      "page_copy_sha256": "dc04dc81917a8ec9db166b91909c31c57fbfc00e7a1f0d964357c07799094b44",
       "stats_copy_sha256": "eca153b91c803793e939dfc2b9ca8a59f24ce4e71fc01c112f6399fd85f54f2d",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "1c1e71681d45b8090a9efa8ad48d2ebca08b98add0cf699161470a97773cd5c5",
+      "neighborhood_copy_sha256": "92b6457a18a7796aa2b5557206a2f6036683aa2a949a5b93434f3e43138adb58",
       "neighborhoods": [
         "La Sierra",
         "Ramona",
@@ -736,10 +736,10 @@
     },
     "roseville": {
       "page": "Roseville.html",
-      "page_copy_sha256": "26408dba03d985b7989b2a0d9e96af894872e0dc93530332161cf87e04730ff4",
+      "page_copy_sha256": "742284f0c2da9bd4a7dcaca966208c760577fc0b72c8df75a9a66d40c3c0e13c",
       "stats_copy_sha256": "dbb39ffe495d33a748df6e3b0f6c9e5c4b845279b4126b6c8c7ccc034593d9b2",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "e2f38f2fef188e8551d043161830e32a6babba3d91ce2b1473a89887a97461a7",
+      "neighborhood_copy_sha256": "736f1c0fda909eb57083dba2246eccda15ffe3b1dcd2ae7a09661e1acadd1810",
       "neighborhoods": [
         "Blue Oaks",
         "Fiddyment Farm",
@@ -775,10 +775,10 @@
     },
     "sacramento": {
       "page": "Sacramento.html",
-      "page_copy_sha256": "b4d8e02843b45effb11ccd1d224a5d7dfcf39048ba6e4b7557f2a5617f4602b0",
+      "page_copy_sha256": "50e1cf9d426e6e41c583effcbdd1b797c35770ced6df5372684ae6280b1256e1",
       "stats_copy_sha256": "ae0d6ef1a41cf67c9aedff09b2b9c4e533a264dce7412950070f3ec933da8a65",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "d4495ecb23add1e8e9ffbb7c075fdb1f1ce15b884c63e9ab0e1b1ccfd3d493d3",
+      "neighborhood_copy_sha256": "5560044af2c6ef4adb5f7f1834688f89c491d06ad90092dfae5483f14659c118",
       "neighborhoods": [
         "Parkway",
         "North Highlands",
@@ -834,10 +834,10 @@
     },
     "salinas": {
       "page": "Salinas.html",
-      "page_copy_sha256": "361767bc19a85b6a4add44412655e1d9614f8421b018b1e850183172fc154ab3",
+      "page_copy_sha256": "fad3387f8e8e0e90edc751bf70bd12ccca3d53cb3d8ecc5e689c55faa243ca53",
       "stats_copy_sha256": "c1bc895d13e1e49c6e9d054cfd7d81ba55f27a8cb1ff64beb1238622c704c1ce",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "f78d3602200de618d3d4938a7a2a672156de31ea1c06974e67d31863e0ef6c43",
+      "neighborhood_copy_sha256": "39d3f4a569375bf94944ce3e5100a4292386c818c1abd977135e39cb47e93325",
       "neighborhoods": [
         "East Salinas",
         "Harden Ranch",
@@ -891,10 +891,10 @@
     },
     "san-diego": {
       "page": "San-Diego.html",
-      "page_copy_sha256": "826150cea6f551970e5842a6e3f8dac28fdc41207911007e4af2b565316d1410",
+      "page_copy_sha256": "1cee63cb11a8b8aca1a3b6fafb04ecc41f951b677219d0b07dc487e3e6f734a8",
       "stats_copy_sha256": "aa439b7b2177b2c239367fc0a9714a9e19b0c8b874135517e8a307f4e6b74c44",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "38131521587b263ee568428e4312996cca79426b3767dccf457b1a9d2fd7ca26",
+      "neighborhood_copy_sha256": "739564d31db623e79273fad1bce81971f2e39ea5f430bf11cbe0b8a0e0fd22a4",
       "neighborhoods": [
         "Mira Mesa",
         "Rancho Penasquitos",
@@ -950,10 +950,10 @@
     },
     "san-francisco": {
       "page": "San-Francisco.html",
-      "page_copy_sha256": "b3a50256772cd58e08e375db7e95bfa826577f58d59f001abb216ca5f2f09ad4",
+      "page_copy_sha256": "87e9fbeeaea45f5225532931457ce47f3bfd924ae3eaa01d9b67e2e5442b8e9f",
       "stats_copy_sha256": "1ed147c9ab4f6bedd9b17de83a800f5547706f1ed715d8ebd9afbb96e6f5a8ab",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "c68a70fae12f20d9b10297bc72a468ba68e37822300ceab7f4b8c04d33bc4087",
+      "neighborhood_copy_sha256": "762358cad798eb55dc3ecd054944e6fc864711a24077612e69f252b386baedf2",
       "neighborhoods": [
         "Outer Sunset",
         "Mission",
@@ -1009,10 +1009,10 @@
     },
     "san-jose": {
       "page": "San-Jose.html",
-      "page_copy_sha256": "80e23f02e9082b3b9818228d22a303b45d60309bea486e4e41bc38f0ef887314",
+      "page_copy_sha256": "096a93960d2ffde5b50575ad6bc6d534371070c93a448308b8386eb9d8ef2795",
       "stats_copy_sha256": "0e6f1118f851e9233f87125fa6353ac7507f4f74f0c804f6510b7ca82b0c6ccd",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "9f0f0f53d23fe607bf129c84f1690612db43273ed9841a5f21d12e3cab47f207",
+      "neighborhood_copy_sha256": "945138bab1b99d6eb3d2d1831c19ce6d90e09ffc631b79c3457318fa992cbd11",
       "neighborhoods": [
         "East San Jose",
         "Blossom Valley",
@@ -1034,7 +1034,7 @@
     },
     "san-luis-obispo": {
       "page": "San-Luis-Obispo.html",
-      "page_copy_sha256": "8d1c7d0603d5df5010d9c867342ec7a2824e2df925b9378deffb837cd524cd3e",
+      "page_copy_sha256": "36bf20d6d3afc213cf3aa0721f7dfd563ea297135e44be8de5e931b72554efb7",
       "stats_copy_sha256": "de6344177519b6abbfccaa8155bb50efe09b2781c7747e8a0fef1b8b881913d2",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -1042,10 +1042,10 @@
     },
     "san-mateo": {
       "page": "San-Mateo.html",
-      "page_copy_sha256": "5beb510b5c2f55e579217b7f0971183f80339e5ba50f9096f62ce9ef96054391",
+      "page_copy_sha256": "31cec4461d513eee7f4d813ffb42c74f5b741c51be2a2ba07e6a603568e1eed2",
       "stats_copy_sha256": "b5475b6baf0233743c124b75c84ae42f306b5b63ebfd26917d42891b5cacc099",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "efa8fadd50c474012b9c177352311c7cdeca008fe5bc886dd4ddd1e8fec2060c",
+      "neighborhood_copy_sha256": "4432df03e4eb087372398fbca263d312dcc4a321f960b8e9da0a0a229816e45f",
       "neighborhoods": [
         "South Shoreview",
         "San Mateo Heights",
@@ -1084,7 +1084,7 @@
     },
     "san-ramon": {
       "page": "San-Ramon.html",
-      "page_copy_sha256": "6327e0181b623e42728672b0f89d0796f349492b9fa8218b4ae3d1f7e1f15b7e",
+      "page_copy_sha256": "76f3bb05b5825adf510181a2bd5f795ae1338cf571efebaf2fa0b74f2be751fe",
       "stats_copy_sha256": "e83d7a7536f41a3f53ad44853dd6857a58db42151818caf439ca441c7dac34b0",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -1092,10 +1092,10 @@
     },
     "santa-ana": {
       "page": "Santa-Ana.html",
-      "page_copy_sha256": "f30e38b579ef701d817695692c0a2f095a55dfbfc8e31fb7cf6a5e06e1e4d9ea",
+      "page_copy_sha256": "e500935897d64f890f588b1b2870c1ef7fb82dec6fced1979944c020f98d98bc",
       "stats_copy_sha256": "44e7b510d36a1ed8aaec4e577e5e938d74a71bbf5f8b2426346d780e942c6856",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "302efc50577326ea73de75e3ed69b42c30514ce6665f3e5973212e39a73782c9",
+      "neighborhood_copy_sha256": "70f981ead1b963952116bfa747729b83bfde338c24c2f324bbe6a57860c8d1c1",
       "neighborhoods": [
         "Riverview West",
         "Artesia Pilar",
@@ -1158,10 +1158,10 @@
     },
     "santa-barbara": {
       "page": "Santa-Barbara.html",
-      "page_copy_sha256": "4a7e68e738aa3a35ae1c3dc67a10525d0dddb9910803a2497f7ba5babe3601e8",
+      "page_copy_sha256": "19358486f4112e4f708b887c1f63c69ce65c7b8a0551d6d42c26a4f1405e5eda",
       "stats_copy_sha256": "e49510828414e73a80ed7f5e7f83dbd4e5127647d3e03b272aa4771cee6543a9",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "c26d8b2913384f2ded147ac50e98ec712535c4bb12a13e6d8ed36cff0a62c279",
+      "neighborhood_copy_sha256": "ed70ebf0601cf8022b0de7c45773dd6d3509c5f2b45ebe5bc3b007517243b6d5",
       "neighborhoods": [
         "Westside",
         "Oak Park",
@@ -1191,7 +1191,7 @@
     },
     "santa-clara": {
       "page": "Santa-Clara.html",
-      "page_copy_sha256": "6c1d2854ae00f939816a6f811b5fc2d2019ca19ca31f5f7a95de3121f7baf9b2",
+      "page_copy_sha256": "fc1f46c8161e7a9caccaeca16d26489cf5a76edc28cc621564b85d04414904c6",
       "stats_copy_sha256": "677f97ed191bf6c78eba9eb3aa3a8e19c0522f9fcfd51a11261a4ffb94d63b52",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -1199,10 +1199,10 @@
     },
     "santa-clarita": {
       "page": "Santa-Clarita.html",
-      "page_copy_sha256": "7e575793c4aa02c63ba9839deac45adaab6a1815ff3d6424f01637f9fee6fa57",
+      "page_copy_sha256": "260eaaf98768446bf65b46a0c841fa5e40d3eba2ea3efd822132f98503d04f7e",
       "stats_copy_sha256": "9d5eabc49d0699e7c25a26d5f3784c617e789982ed70663975f51f00b410bb19",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "8d98cd1c801a4ef39f91eb2c3e0e8e68505fd6463ee63709742db429b61df9a4",
+      "neighborhood_copy_sha256": "5bdb5790eda270fbe031ba533758710623febb1d795fb3a8c8d2d592ab0c12f7",
       "neighborhoods": [
         "Canyon Country",
         "Valencia",
@@ -1212,7 +1212,7 @@
     },
     "santa-cruz": {
       "page": "Santa-Cruz.html",
-      "page_copy_sha256": "1118b57c432f0cc2fe6d03b9e4f3d19619a446d640c1e596685a3002919fb8b9",
+      "page_copy_sha256": "793392d191d101864b4c9055de62984dffa36c88bf349afe6c9b814768546d57",
       "stats_copy_sha256": "c03c03903424e127bd4012dec65d749f1d426a807d94680abbf7038896d4cbc9",
       "neighborhood_section": false,
       "neighborhood_copy_sha256": null,
@@ -1220,10 +1220,10 @@
     },
     "santa-rosa": {
       "page": "Santa-Rosa.html",
-      "page_copy_sha256": "f9a55e51bb5a0a2d5cef876c6747f0f87ce64b6ad97b2fde3480da1d5aae5fb2",
+      "page_copy_sha256": "416555a26060faa4319cc4f4c5dee742ecc1081af783e49f7d308103152467b6",
       "stats_copy_sha256": "392d5ff38bc64cc6ae37e3b0ce5993410361d6b0b8eaa0f2b73ea06b4f950c1d",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "65026388338c739e8e0c5cb9e0ae2a2894ae737bf7d8919f4c0005d449270c5a",
+      "neighborhood_copy_sha256": "db3af2d74cad464ebfa5427f92a48c941e5307db8f2e1e3accabcb4dc40022f0",
       "neighborhoods": [
         "Santa Rosa Junior College",
         "Northwest Santa Rosa",
@@ -1244,10 +1244,10 @@
     },
     "stockton": {
       "page": "Stockton.html",
-      "page_copy_sha256": "8a0d005d0a37ba937e9bae7d895a6af69765dfa8d2657938ed2d8e82f4d7a932",
+      "page_copy_sha256": "151cc439bda505871bd3d21f4ceb449505b25b1c578ee9feb3936e34963b6b8c",
       "stats_copy_sha256": "443b4118a0d76b4dac881f7d762b2eea33b0de545b6d6b4d23f680de0a4497e7",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "d8e70e8cda0f04b0fc2def12f76906854738e4393d9cc1c118192eb23a08cbbb",
+      "neighborhood_copy_sha256": "6a7c84cbc74dbbe01ebebfbc8a536ebb2d826a5c79c2da5a1d8d26b6f11c82c3",
       "neighborhoods": [
         "Weston Ranch",
         "Weber Ranch",
@@ -1289,10 +1289,10 @@
     },
     "sunnyvale": {
       "page": "Sunnyvale.html",
-      "page_copy_sha256": "3d1124c436d9a80fe4a8c2ee91dabc5c5c86816b6ec24099e1e0f8923f212c84",
+      "page_copy_sha256": "47814e2f445fa9847d08a82f37eecb83fcd61ed8ab9b03f8e677b04fca4dff33",
       "stats_copy_sha256": "25f9aa48c75a3f8327368f3d0ab468269ac81ac8f602cffc68e099f14f0ae47a",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "f60d6aedcdf6394293355e73facb41b8df6a656097e6db352ca670fb328d5afb",
+      "neighborhood_copy_sha256": "79abb9e635545144219e42940f34ea809fd832e0bd1ccae410ea7c3f26daf6da",
       "neighborhoods": [
         "Ponderosa",
         "Lakewood",
@@ -1308,10 +1308,10 @@
     },
     "ventura": {
       "page": "Ventura.html",
-      "page_copy_sha256": "bf2354fe7228d15458256907ccfefa4815e6da6661ce72418599c3f37733a7b3",
+      "page_copy_sha256": "45fe17187eb61303118df5cd0c2972dde64981bb138e5afeb055df602825bfdc",
       "stats_copy_sha256": "701f2f12db70ed8148712fb8836ff71247076814e8fe1cb55dbb1b7865904579",
       "neighborhood_section": true,
-      "neighborhood_copy_sha256": "f5702ba33261404a886b54b5a84c64e0005d23c3082ce7189a664a2af5bd4cae",
+      "neighborhood_copy_sha256": "4493cea75ef1c70963a4fc5ab0298dd8b63ff86fd0aa8d23dcfa397d5684ba42",
       "neighborhoods": [
         "Montalvo",
         "Midtown",

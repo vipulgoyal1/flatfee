@@ -12,6 +12,8 @@
     { k: '20y', s: '20 yr', l: '20 years', a: '20-year' },
     { k: '25y', s: '25 yr', l: '25 years', a: '25-year' }
   ];
+  // The period every page opens on: 0 = 1 yr, 1 = 3 yr, 2 = 5 yr, 3 = 10 yr, 4 = 20 yr, 5 = 25 yr. Keep it the same in every appreciation script.
+  var DEFAULT_PERIOD = 0;
   // Falling values use amber, rising values teal; both ramps go light to dark. Same colors as the maps.
   var DIV = ['#854a00', '#ca791d', '#f0b27d', '#85cec2', '#399f91', '#016359'];
   var SEQ = ['#b3ddd5', '#84c2b8', '#55a69a', '#2e887c', '#11675d', '#054740'];
@@ -168,14 +170,15 @@
     var frag = document.createDocumentFragment();
     rows.forEach(function (r) {
       var vals = o.values(r), row = el('tr', o.isOn && o.isOn(r) ? 'is-on' : '');
-      row.appendChild(el('td', 'ffr-num ffr-rank', num(o.rank(r))));
+      var rk = o.rank(r);      // rows without a figure for the period carry no rank
+      row.appendChild(el('td', 'ffr-num ffr-rank', rk == null ? '–' : num(rk)));
       var th = el('th'); th.scope = 'row';
       var b = el('button', 'ffr-row-btn'); b.type = 'button';
       var dot = el('span', 'ffr-dot'); dot.style.background = o.color(vals[o.pi]) || '#ffffff';
       b.appendChild(dot);
       var nm = el('span');
       nm.appendChild(document.createTextNode(o.name(r)));
-      nm.appendChild(el('span', 'ffr-row-cur', pct(vals[o.pi]) + ' over ' + PERIODS[o.pi].l));
+      nm.appendChild(el('span', 'ffr-row-cur', vals[o.pi] == null ? 'No ' + PERIODS[o.pi].a + ' data' : pct(vals[o.pi]) + ' over ' + PERIODS[o.pi].l));
       b.appendChild(nm);
       if (o.onPick) b.addEventListener('click', function () { o.onPick(r); });
       th.appendChild(b); row.appendChild(th);
@@ -209,7 +212,7 @@
   }
 
   window.FFR = {
-    PERIODS: PERIODS, el: el, clear: clear, num: num, pct: pct, usd: usd, cashback: cashback, quant: quant, median: median,
+    PERIODS: PERIODS, DEFAULT_PERIOD: DEFAULT_PERIOD, el: el, clear: clear, num: num, pct: pct, usd: usd, cashback: cashback, quant: quant, median: median,
     diverges: diverges, classify: classify, colorOf: colorOf,
     periodButtons: periodButtons, legend: legend, barList: barList, fastSlow: fastSlow, rankTable: rankTable, periodTiles: periodTiles
   };

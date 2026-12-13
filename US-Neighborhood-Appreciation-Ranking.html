@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html  >
+<html lang="en">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-11085119565"></script>
@@ -10,15 +10,20 @@
 
   gtag('config', 'AW-11085119565');
 </script>
-  
+
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  
+
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
   <link rel="shortcut icon" href="assets/images/logo20final-128x90.png" type="image/x-icon">
-  <meta name="description" content="Search any U.S. city and compare neighborhood-level appreciation ranking">
-  
-  
+  <meta name="description" content="Rank the neighborhoods of any U.S. city by home appreciation over 1, 3, 5, 10, 20 and 25 years. Zillow data for single-family homes in more than 900 cities.">
+  <link rel="canonical" href="https://flatfee-realtor.com/US-Neighborhood-Appreciation-Ranking.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="US Neighborhood Appreciation Rankings">
+  <meta property="og:description" content="Rank the neighborhoods of any U.S. city by home appreciation over 1, 3, 5, 10, 20 and 25 years. Zillow data for single-family homes in more than 900 cities.">
+  <meta property="og:url" content="https://flatfee-realtor.com/US-Neighborhood-Appreciation-Ranking.html">
+
+
   <title>US Neighborhood Appreciation Rankings</title>
   <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/dropdown/css/style.css">
@@ -31,96 +36,9 @@
   <link rel="preload" href="https://fonts.googleapis.com/css?family=Lexend:100,200,300,400,500,600,700,800,900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lexend:100,200,300,400,500,600,700,800,900&display=swap"></noscript>
   <link rel="preload" as="style" href="assets/mobirise/css/mbr-additional.css?v=zWQikK"><link rel="stylesheet" href="assets/mobirise/css/mbr-additional.css?v=zWQikK" type="text/css">
+
   <style>
-/* ---- Rankings Section ---- */
-.sf-rankings-section {
-  padding: 56px 0 44px;
-  background: #ffffff;
-  border-bottom: 1px solid #ece8df;
-}
-.sf-rankings-section .section-label {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.78rem; font-weight: 700;
-  letter-spacing: 0.12em; text-transform: uppercase;
-  color: #d4a853; margin-bottom: 0.5rem; display: block;
-}
-.sf-rankings-section h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
-  font-weight: 700; color: #1b1b1b;
-  line-height: 1.2; margin-bottom: 0.8rem;
-}
-.rankings-accent-line {
-  width: 48px; height: 4px;
-  background: #d4a853; border-radius: 2px;
-}
-.ranking-sub {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.97rem; color: #555;
-  line-height: 1.8; margin-bottom: 1.4rem;
-}
-.ranking-tip-badge {
-  display: flex; align-items: flex-start; gap: 12px;
-  background: #fdf8f0;
-  border: 1px solid #e8d8a0;
-  border-left: 4px solid #d4a853;
-  border-radius: 0 8px 8px 0;
-  padding: 13px 18px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.88rem; color: #555; line-height: 1.6;
-}
-.ranking-tip-icon { color: #d4a853; font-size: 1.15rem; flex-shrink: 0; margin-top: 1px; }
-.ranking-tip-badge a { color: #2c5364; font-weight: 600; text-decoration: none; }
-.ranking-tip-badge a:hover { color: #d4a853; }
-#custom-html-75 {
-  margin: 0;
-  padding: 0.6rem 0;
-  background: #f5f4f0;
-  border-bottom: 1px solid #ece8df;
-}
-
-    #city-picker-75 {
-      padding-top: 0.25rem;
-      padding-bottom: 1.25rem;
-    }
-    #city-picker-75 .city-picker-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-      margin-bottom: 0.5rem;
-    }
-    #city-picker-75 .city-picker-label {
-      margin: 0;
-      min-width: 8rem;
-      font-weight: 600;
-    }
-    #city-picker-75 .city-picker-input {
-      flex: 1;
-      min-width: 14rem;
-    }
-    #city-picker-75 .city-picker-button {
-      margin: 0;
-      white-space: nowrap;
-    }
-    #city-picker-75 .city-status {
-      margin: 0;
-      font-style: italic;
-    }
-    /* Remove hover datalist arrow on city input */
-    #citySearchInput::-webkit-calendar-picker-indicator {
-      display: none !important;
-    }
-    #citySearchInput::-webkit-list-button {
-      display: none !important;
-    }
-  </style>
-
-  
-  
-  
-<!-- SHARED MENU/FOOTER STYLES -->
-<style>
+/* ===== SHARED MENU/FOOTER STYLES ===== */
 .cid-uTZO3wYcT2 .navbar .navbar-logo img {
       height: 2.4rem;
       width: auto;
@@ -286,8 +204,10 @@
         text-align: center;
       }
     }
-</style>
-<!-- /SHARED MENU/FOOTER STYLES -->
+/* ===== /SHARED MENU/FOOTER STYLES ===== */
+
+  </style>
+  <link rel="stylesheet" href="assets/css/ffr.css?v=1">
 
 </head>
 <body>
@@ -370,77 +290,84 @@
     </nav>
 </section>
 
+
+<!-- =====================================================
+     NEIGHBORHOOD APPRECIATION RANKING
+     ===================================================== -->
 <section class="sf-rankings-section">
   <div class="container">
     <div class="row align-items-center gy-4">
       <div class="col-lg-5">
         <span class="section-label">Real Estate Data</span>
-        <h2 id="selectedCityHeading">US Neighborhood<br>Appreciation Ranking</h2>
+        <h1>Neighborhood Appreciation Rankings</h1>
         <div class="rankings-accent-line"></div>
       </div>
       <div class="col-lg-7">
-        <p class="ranking-sub">Type and select any city from the U.S. neighborhoods dataset to view its neighborhood-level appreciation table across 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
-        <p class="ranking-sub">Returns are shown as total return, with CAGR in parentheses, so you can compare both cumulative growth and annualized pace across neighborhoods within your selected city.</p>
-        <div class="ranking-tip-badge">
-          <span class="ranking-tip-icon">&#8597;</span>
-          <span>Click any column header to sort &mdash; or visit our <a href="Appreciation-Rankings-Hub.html">Appreciation Rankings Hub</a> to explore more regions of California and the US.</span>
-        </div>
+        <p class="ranking-sub">Which neighborhoods have appreciated the most? Pick a city and its neighborhoods are ranked by the change in typical home value. We cover more than 20,000 neighborhoods in over 900 U.S. cities, over 1, 3, 5, 10, 20, and 25 years. All data from Zillow for single-family homes.</p>
       </div>
     </div>
   </div>
 </section>
 
-
-<section data-bs-version="5.1" class="content14 cid-vaI3VRoG3o" id="city-picker-75">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-12 col-lg-10">
-                <div class="city-picker-wrap">
-                    <label for="stateSelect" class="mbr-text mbr-fonts-style display-7 city-picker-label">State:</label>
-                    <select id="stateSelect" class="form-select display-7 city-picker-input" aria-label="State selector">
-                        <option value="">Select a state</option>
-                    </select>
-                    <label for="citySearchInput" class="mbr-text mbr-fonts-style display-7 city-picker-label">City:</label>
-                    <input id="citySearchInput" list="citySearchOptions" class="form-control display-7 city-picker-input" placeholder="Select a state, then start typing a city" aria-label="City search" disabled>
-                    <datalist id="citySearchOptions"></datalist>
-                    <button id="citySelectButton" class="btn btn-black display-4 city-picker-button" type="button">Show Table</button>
-                </div>
-                <p id="citySelectionStatus" class="mbr-text mbr-fonts-style display-7 city-status"></p>
-            </div>
+<section class="ffr-app" id="ffr-hood-app">
+  <div class="container">
+    <div class="ffr-controls">
+      <div class="ffr-ctl-group">
+        <span class="ffr-ctl-label" id="ffr-plabel">Appreciation over</span>
+        <div id="ffr-periods" role="group" aria-labelledby="ffr-plabel"></div>
+      </div>
+      <form class="ffr-ctl-group" id="ffr-search-form" role="search">
+        <label class="ffr-ctl-label" for="ffr-search">Find a city</label>
+        <div class="ffr-searchbox">
+          <input id="ffr-search" type="search" placeholder="e.g. Austin, TX" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ffr-suggest" aria-expanded="false">
+          <div class="ffr-suggest" id="ffr-suggest" role="listbox" aria-label="Matching cities" hidden></div>
         </div>
+        <button type="submit" class="ffr-btn ffr-btn-line">Go</button>
+      </form>
+      <div class="ffr-ctl-group">
+        <label class="ffr-ctl-label" for="ffr-show">Neighborhoods shown</label>
+        <select id="ffr-show" class="ffr-select"><option value="25">Largest 25</option></select>
+      </div>
     </div>
+    <div class="ffr-chips" id="ffr-quick" aria-label="Popular cities"></div>
+    <div class="ffr-note" id="ffr-search-note" aria-live="polite"></div>
+
+    <div class="ffr-grid">
+      <div class="ffr-mapcol">
+        <section class="ffr-card ffr-lists ffr-lists-main" id="ffr-lists" hidden></section>
+        <p class="ffr-empty" id="ffr-empty" hidden></p>
+        <div class="ffr-legend" id="ffr-legend" hidden></div>
+      </div>
+      <aside class="ffr-side">
+        <section class="ffr-card" id="ffr-card" aria-live="polite"><p class="ffr-card-empty">Loading neighborhood data&hellip;</p></section>
+      </aside>
+    </div>
+  </div>
 </section>
 
-<div id="custom-html-75"><div id="bayarea-appreciation-table">
-    <table id="dataTable">
-        <thead id="originalHeader">
-            <tr>
-                <th class="sortable" data-column="city">(SIZE RANK) NEIGHBORHOOD</th>
-                <th class="sortable number" data-column="total_return_1y">1 Year</th>
-                <th class="sortable number" data-column="total_return_3y">3 Year</th>
-                <th class="sortable number" data-column="total_return_5y">5 Year</th>
-                <th class="sortable number" data-column="total_return_10y">10 Year</th>
-                <th class="sortable number" data-column="total_return_20y">20 Year</th>
-                <th class="sortable number" data-column="total_return_25y">25 Year</th>
-                <th class="sortable" data-column="typical_price">Price Index</th>
-            </tr>
-        </thead>
-        <thead id="stickyHeader" class="sticky-clone">
-            <tr>
-                <th class="sortable" data-column="city">(SIZE RANK) NEIGHBORHOOD</th>
-                <th class="sortable number" data-column="total_return_1y">1 Year</th>
-                <th class="sortable number" data-column="total_return_3y">3 Year</th>
-                <th class="sortable number" data-column="total_return_5y">5 Year</th>
-                <th class="sortable number" data-column="total_return_10y">10 Year</th>
-                <th class="sortable number" data-column="total_return_20y">20 Year</th>
-                <th class="sortable number" data-column="total_return_25y">25 Year</th>
-                <th class="sortable" data-column="typical_price">Price Index</th>
-            </tr>
-        </thead>
-        <tbody id="tableBody">
-        </tbody>
-    </table>
-</div></div>
+<section class="ffr-tablesec">
+  <div class="container">
+    <h2 class="ffr-h2" id="ffr-table-title">Neighborhoods, ranked</h2>
+    <p class="ffr-sub" id="ffr-table-sub">Loading&hellip;</p>
+    <div class="ffr-tablewrap">
+      <table class="ffr-table">
+        <thead id="ffr-table-head"></thead>
+        <tbody id="ffr-table-body"></tbody>
+      </table>
+    </div>
+    <button type="button" class="ffr-btn ffr-btn-line ffr-more" id="ffr-table-more" hidden>Show more</button>
+    <button type="button" class="ffr-btn ffr-btn-line ffr-less" id="ffr-table-less" hidden>Show the top 15 only</button>
+  </div>
+</section>
+
+<section class="ffr-about">
+  <div class="container">
+    <h2 class="ffr-h2">How to read this ranking</h2>
+    <p>Each row is one neighborhood of the city you picked. Each figure is the total change in its typical home value over the period, with the average yearly rate (CAGR) under it. Bars and colors compare the neighborhoods shown: darker teal means faster growth, and amber means values fell.</p>
+    <p>The page starts with a city's larger neighborhoods, because figures for small ones rest on fewer home sales and are less steady. Change Neighborhoods shown to see more of them. Size follows Zillow's own ranking of neighborhoods, and the names and areas are Zillow's.</p>
+    <p class="ffr-source">Source: Zillow Home Value Index for single-family homes, by neighborhood. Cashback figures are shown for California, where we work, and are estimates based on a 2.5% buyer-agent commission and our flat fee.</p>
+  </div>
+</section>
 
 <!-- ===== REDESIGNED FOOTER ===== -->
 <footer class="footer-redesigned">
@@ -479,7 +406,7 @@
                     <li><a href="Los-Angeles.html">Los Angeles, CA</a></li>
                     <li><a href="San-Diego.html">San Diego, CA</a></li>
                     <li><a href="Sacramento.html">Sacramento, CA</a></li>
-                    <li><a href="locations.html">See More</a></li>
+                    <li><a href="locations.html">See All Locations</a></li>
                 </ul>
             </div>
 
@@ -523,13 +450,13 @@
   <script src="assets/ytplayer/index.js"></script>
   <script src="assets/dropdown/js/navbar-dropdown.js"></script>
   <script src="assets/theme/js/script.js"></script>
-  
+
   <!-- Default Statcounter code for flatfee
 http://flatfee-realtor.com -->
 <script type="text/javascript">
-var sc_project=13140329; 
-var sc_invisible=1; 
-var sc_security="04536c4a"; 
+var sc_project=13140329;
+var sc_invisible=1;
+var sc_security="04536c4a";
 </script>
 <script type="text/javascript"
 src="https://www.statcounter.com/counter/counter.js"
@@ -541,422 +468,11 @@ src="https://c.statcounter.com/13140329/0/04536c4a/1/"
 alt="Web Analytics"
 referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 <!-- End of Statcounter Code -->
-  <script src="assets/data/us_neighborhoods_data.js"></script>
-<script>
-(function() {
-    const cityData = window.US_NEIGHBORHOOD_DATA || {};
-    const cityKeys = Object.keys(cityData).sort((a, b) => a.localeCompare(b));
-    const cityRecords = cityKeys.map((key) => {
-        const match = key.match(/^(.*),\s([A-Z]{2})$/);
-        if (!match) {
-            return { key, city: key, state: '' };
-        }
-        return {
-            key,
-            city: match[1],
-            state: match[2]
-        };
-    });
-    const cityRecordByKey = new Map(cityRecords.map((record) => [record.key, record]));
-    const stateList = [...new Set(cityRecords.map((record) => record.state).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    const citiesByState = new Map();
-    cityRecords.forEach((record) => {
-        if (!record.state) return;
-        if (!citiesByState.has(record.state)) {
-            citiesByState.set(record.state, []);
-        }
-        citiesByState.get(record.state).push(record);
-    });
-    citiesByState.forEach((records) => {
-        records.sort((a, b) => a.city.localeCompare(b.city));
-    });
 
-    let activeCityRows = [];
-    let currentSort = {
-        column: null,
-        direction: 'asc'
-    };
+<!-- Neighborhood ranking: data, shared page parts, then the page script -->
+<script src="assets/data/us_neighborhoods_data.js" defer></script>
+<script src="assets/js/ffr-common.js?v=2" defer></script>
+<script src="assets/js/neighborhood-ranking.js?v=2" defer></script>
 
-    const tableBody = document.getElementById('tableBody');
-    const cityInput = document.getElementById('citySearchInput');
-    const cityOptions = document.getElementById('citySearchOptions');
-    const citySelectButton = document.getElementById('citySelectButton');
-    const stateSelect = document.getElementById('stateSelect');
-    const cityStatus = document.getElementById('citySelectionStatus');
-    const cityHeading = document.getElementById('selectedCityHeading');
-
-    function formatPrice(price) {
-        if (price === null || typeof price === 'undefined') return 'N/A';
-        return '$' + Number(price).toLocaleString();
-    }
-
-    function formatAppreciation(totalReturn, cagr) {
-        if (totalReturn === null || cagr === null || typeof totalReturn === 'undefined' || typeof cagr === 'undefined') return 'N/A';
-        const sign = totalReturn >= 0 ? '+' : '';
-        const cagrSign = cagr >= 0 ? '+' : '';
-        const className = totalReturn >= 0 ? 'positive' : 'negative';
-        return `<span class="${className}">${sign}${totalReturn.toFixed(2)}%<span class="cagr">(${cagrSign}${cagr.toFixed(2)}%)</span></span>`;
-    }
-
-    function renderTable(rows) {
-        if (!tableBody) return;
-
-        tableBody.innerHTML = '';
-
-        rows.forEach((row) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td class="city-name">(#${row.localRank}) ${row.city}</td>
-                <td class="number">${formatAppreciation(row.total_return_1y, row.cagr_1y)}</td>
-                <td class="number">${formatAppreciation(row.total_return_3y, row.cagr_3y)}</td>
-                <td class="number">${formatAppreciation(row.total_return_5y, row.cagr_5y)}</td>
-                <td class="number">${formatAppreciation(row.total_return_10y, row.cagr_10y)}</td>
-                <td class="number">${formatAppreciation(row.total_return_20y, row.cagr_20y)}</td>
-                <td class="number">${formatAppreciation(row.total_return_25y, row.cagr_25y)}</td>
-                <td class="price">${formatPrice(row.typical_price)}</td>
-            `;
-            tableBody.appendChild(tr);
-        });
-    }
-
-    function syncColumnWidths() {
-        const originalHeaders = document.querySelectorAll('#originalHeader th');
-        const stickyHeaders = document.querySelectorAll('#stickyHeader th');
-        const table = document.getElementById('dataTable');
-        const stickyHeader = document.getElementById('stickyHeader');
-
-        if (!table || !stickyHeader) return;
-
-        originalHeaders.forEach((th, index) => {
-            const width = th.offsetWidth;
-            if (stickyHeaders[index]) {
-                stickyHeaders[index].style.width = width + 'px';
-                stickyHeaders[index].style.minWidth = width + 'px';
-                stickyHeaders[index].style.maxWidth = width + 'px';
-            }
-        });
-
-        const tableRect = table.getBoundingClientRect();
-        stickyHeader.style.width = tableRect.width + 'px';
-        stickyHeader.style.left = tableRect.left + 'px';
-    }
-
-    function updateSortIndicators(column, direction) {
-        document.querySelectorAll('#bayarea-appreciation-table th').forEach((th) => {
-            th.classList.remove('sort-asc', 'sort-desc');
-        });
-
-        if (!column || !direction) return;
-
-        const selectors = [
-            `#originalHeader th[data-column="${column}"]`,
-            `#stickyHeader th[data-column="${column}"]`
-        ];
-
-        selectors.forEach((selector) => {
-            const th = document.querySelector(selector);
-            if (th) {
-                th.classList.add(`sort-${direction}`);
-            }
-        });
-    }
-
-    function sortedRows(rows, column, direction) {
-        return [...rows].sort((a, b) => {
-            let aVal;
-            let bVal;
-
-            if (column === 'city') {
-                aVal = a.localRank;
-                bVal = b.localRank;
-            } else {
-                aVal = a[column];
-                bVal = b[column];
-            }
-
-            const aMissing = aVal === null || typeof aVal === 'undefined';
-            const bMissing = bVal === null || typeof bVal === 'undefined';
-
-            if (aMissing && bMissing) return 0;
-            if (aMissing) return 1;
-            if (bMissing) return -1;
-
-            if (direction === 'asc') {
-                return aVal - bVal;
-            }
-            return bVal - aVal;
-        });
-    }
-
-    function sortData(column) {
-        let direction = 'asc';
-
-        if (currentSort.column === column) {
-            direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
-        }
-
-        const sorted = sortedRows(activeCityRows, column, direction);
-        currentSort = { column, direction };
-
-        updateSortIndicators(column, direction);
-        renderTable(sorted);
-        syncColumnWidths();
-    }
-
-    function handleStickyHeader() {
-        const originalHeader = document.getElementById('originalHeader');
-        const stickyHeader = document.getElementById('stickyHeader');
-
-        if (!originalHeader || !stickyHeader) return;
-
-        const rect = originalHeader.getBoundingClientRect();
-
-        if (rect.top < 0) {
-            stickyHeader.classList.add('visible');
-            syncColumnWidths();
-        } else {
-            stickyHeader.classList.remove('visible');
-        }
-    }
-
-    function setCityStatus(message, isError) {
-        if (!cityStatus) return;
-        cityStatus.textContent = message;
-        cityStatus.style.color = isError ? '#b42318' : '#4f5b67';
-    }
-
-    function fillStateOptions() {
-        if (!stateSelect) return;
-
-        stateSelect.innerHTML = '';
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = 'Select a state';
-        stateSelect.appendChild(placeholder);
-
-        stateList.forEach((stateCode) => {
-            const option = document.createElement('option');
-            option.value = stateCode;
-            option.textContent = stateCode;
-            stateSelect.appendChild(option);
-        });
-    }
-
-    function fillCityOptionsForState(stateCode) {
-        if (!cityOptions) return;
-
-        cityOptions.innerHTML = '';
-        const records = stateCode ? (citiesByState.get(stateCode) || []) : [];
-
-        records.forEach((record) => {
-            const option = document.createElement('option');
-            option.value = record.city;
-            cityOptions.appendChild(option);
-        });
-
-        if (!cityInput) return;
-        cityInput.disabled = !stateCode;
-        if (!stateCode) {
-            cityInput.value = '';
-            cityInput.placeholder = 'Select a state first';
-        } else {
-            cityInput.placeholder = `Start typing a city in ${stateCode}`;
-        }
-    }
-
-    function resolveCityKey(inputValue, stateCode) {
-        if (!stateCode || !inputValue) return null;
-
-        const trimmed = inputValue.trim();
-        if (!trimmed) return null;
-
-        if (cityData[trimmed]) {
-            const record = cityRecordByKey.get(trimmed);
-            if (record && record.state === stateCode) {
-                return trimmed;
-            }
-        }
-
-        const lowered = trimmed.toLowerCase();
-        const stateCities = citiesByState.get(stateCode) || [];
-
-        const exactMatch = stateCities.find((record) =>
-            record.city.toLowerCase() === lowered || record.key.toLowerCase() === lowered
-        );
-        if (exactMatch) return exactMatch.key;
-
-        const startsWithMatches = stateCities.filter((record) => record.city.toLowerCase().startsWith(lowered));
-        if (startsWithMatches.length === 1) {
-            return startsWithMatches[0].key;
-        }
-
-        return null;
-    }
-
-    function loadCity(cityKey) {
-        const cityRows = cityData[cityKey];
-
-        if (!cityRows || !cityRows.length) {
-            activeCityRows = [];
-            renderTable([]);
-            updateSortIndicators(null, null);
-            setCityStatus(`No neighborhood rows found for ${cityKey}.`, true);
-            return;
-        }
-
-        activeCityRows = cityRows.map((row, index) => ({
-            ...row,
-            localRank: index + 1
-        }));
-
-        currentSort = { column: null, direction: 'asc' };
-        updateSortIndicators(null, null);
-        renderTable(activeCityRows);
-        syncColumnWidths();
-        handleStickyHeader();
-
-        const cityRecord = cityRecordByKey.get(cityKey);
-
-        if (cityHeading) {
-            cityHeading.textContent = `${cityKey} Neighborhood Appreciation Ranking`;
-        }
-
-        if (stateSelect && cityRecord && stateSelect.value !== cityRecord.state) {
-            stateSelect.value = cityRecord.state;
-            fillCityOptionsForState(cityRecord.state);
-        }
-
-        if (cityInput) {
-            cityInput.value = cityRecord ? cityRecord.city : cityKey;
-        }
-
-        setCityStatus(`Showing ${activeCityRows.length} neighborhoods for ${cityKey}.`, false);
-    }
-
-    function submitCitySelection() {
-        const stateCode = stateSelect ? stateSelect.value : '';
-
-        if (!stateCode) {
-            setCityStatus('Select a state first, then type a city.', true);
-            return;
-        }
-
-        const resolved = resolveCityKey(cityInput ? cityInput.value : '', stateCode);
-
-        if (!resolved) {
-            setCityStatus(`Select a valid ${stateCode} city from the suggestions to load data.`, true);
-            return;
-        }
-
-        loadCity(resolved);
-    }
-
-    function initTable() {
-        if (!tableBody) return;
-        setCityStatus('Loading U.S. dataset...', false);
-        let syncRaf = null;
-        const syncStickyIfVisible = () => {
-            const stickyHeader = document.getElementById('stickyHeader');
-            if (!stickyHeader || !stickyHeader.classList.contains('visible')) return;
-            if (syncRaf !== null) cancelAnimationFrame(syncRaf);
-            syncRaf = requestAnimationFrame(() => {
-                syncColumnWidths();
-                syncRaf = null;
-            });
-        };
-
-        fillStateOptions();
-        fillCityOptionsForState('');
-
-        document.querySelectorAll('#bayarea-appreciation-table th.sortable').forEach((th) => {
-            th.addEventListener('click', () => {
-                const column = th.dataset.column;
-                sortData(column);
-            });
-        });
-
-        if (citySelectButton) {
-            citySelectButton.addEventListener('click', submitCitySelection);
-        }
-
-        if (cityInput) {
-            cityInput.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    submitCitySelection();
-                }
-            });
-
-            cityInput.addEventListener('change', () => {
-                const stateCode = stateSelect ? stateSelect.value : '';
-                const exactMatch = resolveCityKey(cityInput.value, stateCode);
-                if (exactMatch) {
-                    loadCity(exactMatch);
-                }
-            });
-        }
-
-        if (stateSelect) {
-            stateSelect.addEventListener('change', () => {
-                const stateCode = stateSelect.value;
-                fillCityOptionsForState(stateCode);
-                activeCityRows = [];
-                renderTable([]);
-                updateSortIndicators(null, null);
-                if (cityHeading) {
-                    cityHeading.textContent = 'US Neighborhood Appreciation Ranking';
-                }
-                if (stateCode) {
-                    setCityStatus(`State set to ${stateCode}. Start typing a city and click Show Table.`, false);
-                } else {
-                    setCityStatus('Select a state to begin.', false);
-                }
-            });
-        }
-
-        window.addEventListener('scroll', handleStickyHeader);
-        const tableContainer = document.getElementById('bayarea-appreciation-table');
-        if (tableContainer) {
-            tableContainer.addEventListener('scroll', syncStickyIfVisible, { passive: true });
-        }
-        window.addEventListener('resize', () => {
-            syncStickyIfVisible();
-        });
-        window.addEventListener('orientationchange', syncStickyIfVisible);
-
-        const params = new URL(window.location.href).searchParams;
-        const cityFromUrl = (params.get('city') || '').trim();
-        const stateFromUrl = (params.get('state') || '').trim().toUpperCase();
-        let defaultCity = null;
-
-        if (cityFromUrl && cityData[cityFromUrl]) {
-            defaultCity = cityFromUrl;
-        } else if (cityFromUrl && stateFromUrl) {
-            defaultCity = resolveCityKey(cityFromUrl, stateFromUrl);
-        }
-
-        if (!defaultCity && cityData['San Jose, CA']) {
-            defaultCity = 'San Jose, CA';
-        }
-
-        if (!defaultCity) {
-            defaultCity = cityKeys[0] || null;
-        }
-
-        if (!defaultCity || !cityRecordByKey.has(defaultCity)) {
-            setCityStatus('City data is unavailable.', true);
-            return;
-        }
-
-        loadCity(defaultCity);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initTable);
-    } else {
-        initTable();
-    }
-})();
-</script>
  </body>
 </html>

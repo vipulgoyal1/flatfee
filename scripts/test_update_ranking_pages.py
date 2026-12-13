@@ -13,6 +13,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from update_ranking_pages import (  # noqa: E402
+    CALIFORNIA_CITY_ASSET,
+    CALIFORNIA_CITY_PREFIX,
     CITY_ASSET,
     CITY_SOURCE,
     CITY_PREFIX,
@@ -59,6 +61,19 @@ class RankingPageUpdateTests(unittest.TestCase):
         self.assertEqual(
             neighborhood_signature(old_neighborhood), neighborhood_signature(new_neighborhood)
         )
+
+    def test_california_asset_is_the_california_rows_of_the_national_asset(self) -> None:
+        national = load_js_asset(CITY_ASSET, CITY_PREFIX)
+        california = load_js_asset(CALIFORNIA_CITY_ASSET, CALIFORNIA_CITY_PREFIX)
+        expected = {
+            metro: [row for row in rows if row.get("state") == "CA"]
+            for metro, rows in national.items()
+        }
+        expected = {metro: rows for metro, rows in expected.items() if rows}
+        self.assertEqual(california, expected)
+        records = sum(len(rows) for rows in california.values())
+        self.assertGreater(records, 800)
+        self.assertEqual(self.manifest["outputs"]["california_cities"]["records"], records)
 
     def test_regional_membership_is_unchanged_and_complete(self) -> None:
         for page in REGIONAL_PAGES:

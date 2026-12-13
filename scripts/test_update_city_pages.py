@@ -100,11 +100,13 @@ class CityPageUpdateTests(unittest.TestCase):
 
                 if page_contract["neighborhood_section"] and selected:
                     pages_with_tables += 1
-                    self.assertEqual(page.count('id="tableBody"'), 1)
+                    self.assertEqual(page.count('id="ffr-hood-body"'), 1)
+                    self.assertNotIn('id="tableBody"', page)
                     self.assertNotIn("neighborhood-empty-state", page)
                     self.assertEqual(page.count("NEIGHBORHOOD RANKINGS"), 1)
                 else:
                     pages_without_neighborhood_sections += 1
+                    self.assertNotIn('id="ffr-hood-body"', page)
                     self.assertNotIn('id="tableBody"', page)
                     self.assertNotIn("neighborhood-empty-state", page)
                     self.assertNotIn("NEIGHBORHOOD RANKINGS", page)
@@ -134,11 +136,18 @@ class CityPageUpdateTests(unittest.TestCase):
             page,
         )
         self.assertIn(
-            "Click any column header to sort &mdash; or visit our "
-            '<a href="Appreciation-Rankings-Hub.html">Appreciation Rankings Hub</a> '
-            "to explore more regions of California and the US.",
+            "Each figure is the total change in typical home value over the period, "
+            "with the average yearly rate (CAGR) beneath it. Choose a period heading "
+            "to re-rank.",
             page,
         )
+        self.assertIn(
+            '<a class="ffr-btn ffr-btn-line" '
+            'href="US-Neighborhood-Appreciation-Ranking.html?city=San%20Jose%2C%20CA">'
+            "Neighborhoods in other cities</a>",
+            page,
+        )
+        self.assertNotIn("Click any column header to sort", page)
 
     def test_routine_refresh_cannot_remove_neighborhood_copy(self) -> None:
         slug = "san-jose"
