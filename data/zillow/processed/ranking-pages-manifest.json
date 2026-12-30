@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-10-31",
+  "as_of": "2026-11-30",
   "periods_years": [
     1,
     3,
@@ -12,23 +12,33 @@
   "sources": {
     "city_sfr_zhvi": {
       "path": "data/zillow/raw/City_zhvi_uc_sfr_tier_0.33_0.67_sm_sa_month.csv",
-      "sha256": "bbce373790d534db86b18122b56e8e54c7902d7c46f4e27f9d7439812b6d4705",
-      "rows": 24172,
+      "sha256": "73d508bbc1a2445cb6f5055cd491234cefc12604dfe4b82383690f4ad536b0fc",
+      "rows": 24189,
       "first_date": "2000-03-31",
-      "latest_date": "2026-10-31"
+      "latest_date": "2026-11-30"
     },
     "neighborhood_sfr_zhvi": {
       "path": "data/zillow/raw/Neighborhood_zhvi_uc_sfr_sm_sa_month.csv",
-      "sha256": "19c3ba0431203bc502a39f6d882a7f74380dc0da6026609b2ddbceeeaa7cbfc2",
-      "rows": 25199,
+      "sha256": "1813762f30ec647d43dd540934237ef64ca0a3b8178058b560750cc7b6b3b4f3",
+      "rows": 25209,
       "first_date": "2000-03-31",
-      "latest_date": "2026-10-31"
+      "latest_date": "2026-11-30"
     }
   },
   "outputs": {
     "us_cities": {
+      "excluded_periods": [
+        {
+          "region_id": 49567,
+          "years": [
+            10,
+            20,
+            25
+          ]
+        }
+      ],
       "records": 16968,
-      "matched": 16891,
+      "matched": 16890,
       "compatibility_matches": 1,
       "unavailable_legacy_records": [
         {
@@ -289,6 +299,13 @@
           "state": "TN",
           "county": "Claiborne County",
           "size_rank": 22408
+        },
+        {
+          "metro": "Lima, OH",
+          "city": "Fort Shawnee",
+          "state": "OH",
+          "county": "Allen County",
+          "size_rank": 12017
         },
         {
           "metro": "London, KY",
@@ -579,7 +596,7 @@
     "us_neighborhoods": {
       "records": 20788,
       "matched": 20742,
-      "compatibility_matches": 3,
+      "compatibility_matches": 4,
       "duplicate_name_matches": 17,
       "unavailable_legacy_records": [
         {

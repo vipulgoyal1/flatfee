@@ -59,18 +59,22 @@ METRIC_FIELDS = tuple(
 )
 NUMERIC_FIELDS = ("typical_price",) + METRIC_FIELDS
 DEFAULT_TOP_CITY_MAX_SIZE_RANK = 132
+# Preserve the map point and shorter returns; the historical baseline is unreliable.
+LONG_TERM_EXCLUSIONS = {("New Concord", "KY", "Calloway County"): 49567}
 
 # Approved source-name compatibility; displayed labels remain unchanged.
 NEIGHBORHOOD_SOURCE_NAME_OVERRIDES = {
     ("Washington", "CA", "Sunnyvale"): "Washington Park",
     ("Algeirs Point", "LA", "New Orleans"): "Algiers Point",
     ("Propect-Southland Park", "FL", "West Palm Beach"): "Prospect-Southland Park",
+    ("West Price HIll", "OH", "Cincinnati"): "West Price Hill",
 }
 
-# Verified against both source releases and approved December 10, 2026.
+# Verify identity across releases even when Zillow changes capitalization.
 NEIGHBORHOOD_VERIFIED_SOURCE_IDS = {
     ("Algeirs Point", "LA", "New Orleans"): 272745,
     ("Propect-Southland Park", "FL", "West Palm Beach"): 269193,
+    ("West Price HIll", "OH", "Cincinnati"): 275981,
 }
 
 
@@ -164,6 +168,7 @@ def update_city_asset(
     missing: list[dict[str, Any]] = []
     matched = 0
     compatibility_matches = 0
+    excluded_periods = []
 
     for metro, rows in output.items():
         for record in rows:
@@ -193,6 +198,13 @@ def update_city_asset(
             matched += 1
             record["sizeRank"] = parse_integer(source.get("SizeRank"))
             apply_numeric_record(record, source, dates, latest_date)
+            if key in LONG_TERM_EXCLUSIONS:
+                if parse_integer(source.get("RegionID")) != LONG_TERM_EXCLUSIONS[key]:
+                    raise RankingUpdateError(f"Excluded city identity changed: {key}")
+                years = [10, 20, 25]
+                for period in years:
+                    record[f"total_return_{period}y"] = record[f"cagr_{period}y"] = None
+                excluded_periods.append({"region_id": LONG_TERM_EXCLUSIONS[key], "years": years})
 
     top_missing = [row for row in missing if int(row["size_rank"]) <= DEFAULT_TOP_CITY_MAX_SIZE_RANK]
     if top_missing:
@@ -200,6 +212,7 @@ def update_city_asset(
     if city_signature(output) != city_signature(original):
         raise RankingUpdateError("U.S. city geography labels or record order changed")
     return output, {
+        "excluded_periods": excluded_periods,
         "records": sum(len(rows) for rows in output.values()),
         "matched": matched,
         "compatibility_matches": compatibility_matches,

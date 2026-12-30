@@ -101,6 +101,20 @@ class RankingPageUpdateTests(unittest.TestCase):
         self.assertGreater(len(top_rows), 100)
         self.assertTrue(all(row["typical_price"] is not None for row in top_rows))
 
+    def test_new_concord_excludes_only_unreliable_periods(self) -> None:
+        national = load_js_asset(CITY_ASSET, CITY_PREFIX)
+        matches = [row for group in national.values() for row in group
+                   if (row["city"], row["state"], row["county"]) ==
+                   ("New Concord", "KY", "Calloway County")]
+        self.assertEqual(len(matches), 1)
+        row = matches[0]
+        self.assertGreater(row["typical_price"], 0)
+        for field in ("total_return", "cagr"):
+            for years in (1, 3, 5):
+                self.assertIsNotNone(row[f"{field}_{years}y"])
+            for years in (10, 20, 25):
+                self.assertIsNone(row[f"{field}_{years}y"])
+
     def test_shared_latest_source_endpoint(self) -> None:
         endpoints = []
         for path in (CITY_SOURCE, NEIGHBORHOOD_SOURCE):
@@ -120,6 +134,7 @@ class RankingPageUpdateTests(unittest.TestCase):
         cases = [
             ("Algeirs Point", "Algiers Point", "New Orleans", "LA", 272745),
             ("Propect-Southland Park", "Prospect-Southland Park", "West Palm Beach", "FL", 269193),
+            ("West Price HIll", "West Price Hill", "Cincinnati", "OH", 275981),
         ]
         dates = ["2025-10-31", "2026-10-31"]
         for displayed, source_name, city, state, region_id in cases:

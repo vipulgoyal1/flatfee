@@ -103,6 +103,21 @@ class ZillowPipelineTests(unittest.TestCase):
         previous["cities"]["milpitas"]["market_snapshot"]["median_sale_price"] = retained
         self.assertEqual(retained_market_metric(previous, city, "median_sale_price", "2026-08-31")["as_of"], "2026-06-30")
 
+    def test_days_retention_checks_approval_date_and_unit(self):
+        city, previous, _ = self.retained_fixture()
+        key = "median_days_to_pending"
+        metric = {"as_of": "2026-10-31", "value": 14, "display_value": 14,
+                  "unit": "days", "series": {"dates": ["2026-10-31"], "values": [14]}}
+        previous["cities"]["milpitas"]["market_snapshot"][key] = metric
+        with self.assertRaises(PipelineError):
+            retained_market_metric(previous, city, key, "2026-11-30")
+        city["retain_missing_metrics"].append(key)
+        retained = retained_market_metric(previous, city, key, "2026-11-30")
+        self.assertEqual((retained["value"], retained["as_of"]), (14, "2026-10-31"))
+        metric["unit"] = "USD"
+        with self.assertRaises(PipelineError):
+            retained_market_metric(previous, city, key, "2026-11-30")
+
     def test_retention_requires_approval_identity_and_valid_prior_series(self):
         city, previous, metric = self.retained_fixture()
         for changed in ({**city, "retain_missing_metrics": []}, {**city, "region_id": 123}):

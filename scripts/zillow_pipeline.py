@@ -368,7 +368,8 @@ def retained_market_metric(
     previous: dict[str, Any], city: dict[str, Any], key: str, source_date: str
 ) -> dict[str, Any]:
     """Keep only an explicitly approved missing metric, with its original date."""
-    if key not in city.get("retain_missing_metrics", []):
+    unit = {"median_sale_price": "USD", "median_days_to_pending": "days"}.get(key)
+    if not unit or key not in city.get("retain_missing_metrics", []):
         raise PipelineError(f"{city['name']}: retention of {key} is not approved")
     old_city = previous.get("cities", {}).get(city["slug"], {})
     for field in ("name", "region_id", "county", "page"):
@@ -379,7 +380,7 @@ def retained_market_metric(
     series = metric.get("series", {})
     dates, values = series.get("dates", []), series.get("values", [])
     if (not DATE_COLUMN.fullmatch(as_of) or as_of > source_date
-            or metric.get("unit") != "USD" or metric.get("value") is None
+            or metric.get("unit") != unit or metric.get("value") is None
             or metric.get("display_value") != round(metric["value"])
             or not dates or dates[-1] != as_of or len(dates) != len(values)
             or not values or values[-1] != metric["value"]):
@@ -420,14 +421,16 @@ def build_processed_data(
 
     wanted_ids = {int(city["region_id"]) for city in cities}
     city_dates, city_rows = read_city_rows(city_path, wanted_ids)
-    allowed_sale_price_ids = {
-        int(city["region_id"]) for city in cities
-        if "median_sale_price" in city.get("retain_missing_metrics", [])
-    }
+    def allowed_missing_ids(metric: str) -> set[int]:
+        return {int(city["region_id"]) for city in cities
+                if metric in city.get("retain_missing_metrics", [])}
+
     sale_price_dates, sale_price_rows = read_city_rows(
-        sale_price_path, wanted_ids, allowed_sale_price_ids
+        sale_price_path, wanted_ids, allowed_missing_ids("median_sale_price")
     )
-    days_pending_dates, days_pending_rows = read_city_rows(days_pending_path, wanted_ids)
+    days_pending_dates, days_pending_rows = read_city_rows(
+        days_pending_path, wanted_ids, allowed_missing_ids("median_days_to_pending")
+    )
     latest_date = latest_complete_date(city_dates, city_rows.values(), "City SFR ZHVI")
     sale_price_date = latest_complete_date(
         sale_price_dates, sale_price_rows.values(), "City SFR median sale price"
@@ -449,32 +452,24 @@ def build_processed_data(
     previous = read_json(output_path) if output_path.exists() else {}
     retained_metrics = []
     expected_state = city_config.get("state", "CA")
+
+    def market_metric(city, key, rows, source, dates, latest, unit):
+        source_row = rows.get(int(city["region_id"]))
+        if source_row is not None:
+            validate_city_identity(source_row, city, expected_state, source["id"])
+            return compact_market_metric(source_row, dates, latest, unit)
+        metric = retained_market_metric(previous, city, key, latest)
+        retained_metrics.append({
+            "city": city["name"], "metric": key,
+            "as_of": metric["as_of"], "source_latest_date": latest,
+            "reason": "Source row missing; owner-approved retention",
+        })
+        return metric
+
     for city in cities:
         region_id = int(city["region_id"])
         row = city_rows[region_id]
-        sale_price_row = sale_price_rows.get(region_id)
-        days_pending_row = days_pending_rows[region_id]
         validate_city_identity(row, city, expected_state, city_source["id"])
-        if sale_price_row is not None:
-            validate_city_identity(
-                sale_price_row, city, expected_state, sale_price_source["id"]
-            )
-            sale_price_metric = compact_market_metric(
-                sale_price_row, sale_price_dates, sale_price_date, "USD"
-            )
-        else:
-            sale_price_metric = retained_market_metric(
-                previous, city, "median_sale_price", sale_price_date
-            )
-            retained_metrics.append({
-                "city": city["name"], "metric": "median_sale_price",
-                "as_of": sale_price_metric["as_of"],
-                "source_latest_date": sale_price_date,
-                "reason": "Source row missing; owner-approved retention",
-            })
-        validate_city_identity(
-            days_pending_row, city, expected_state, days_pending_source["id"]
-        )
         latest_value = parse_number(row.get(latest_date))
         if latest_value is None:
             raise PipelineError(f"{city['name']} has no value for latest common month {latest_date}")
@@ -495,9 +490,13 @@ def build_processed_data(
             "returns": return_metrics(row, city_dates, latest_date),
             "series": compact_series(row, [date for date in city_dates if date <= latest_date]),
             "market_snapshot": {
-                "median_sale_price": sale_price_metric,
-                "median_days_to_pending": compact_market_metric(
-                    days_pending_row, days_pending_dates, days_pending_date, "days"
+                "median_sale_price": market_metric(
+                    city, "median_sale_price", sale_price_rows, sale_price_source,
+                    sale_price_dates, sale_price_date, "USD"
+                ),
+                "median_days_to_pending": market_metric(
+                    city, "median_days_to_pending", days_pending_rows, days_pending_source,
+                    days_pending_dates, days_pending_date, "days"
                 ),
             },
             "neighborhoods": neighborhoods,
