@@ -1,3 +1,19 @@
+.sf-stats-section .stat-card {
+  container-type: inline-size;
+}
+
+/* Keep even seven-figure prices on one line in the two-column grid. */
+.sf-stats-section .stat-card .stat-val {
+  font-size: min(1.75rem, 16cqi);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .sf-stats-section .stat-card {
+    padding-inline: 10px;
+  }
+}
+
 .market-data-note {
   margin: 1.5rem 0 0;
   color: #66717a;

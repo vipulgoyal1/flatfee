@@ -952,3 +952,24 @@ blockquote {
     left: -100% !important;
   }
 }
+
+/* Cashback calculators: allow the description, never the amount, to wrap. */
+#Calculator .result-row,
+.calc-card .calc-row {
+  column-gap: 0.75rem;
+}
+#Calculator .result-row .value,
+.calc-card .calc-row .cr-val {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  #Calculator .calculator-container .results-section,
+  .calc-card .calc-row {
+    padding-inline: 12px;
+  }
+  #Calculator .results-section .result-row.highlight {
+    flex-direction: column;
+    row-gap: 6px;
+  }
+}

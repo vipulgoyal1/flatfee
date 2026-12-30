@@ -97,12 +97,17 @@
               minRotation: 45,
               autoSkip: false,
               callback: function (_value, index) {
+                const last = chart.dates.length - 1;
+                if (index === last) return formatMonthYear(chart.dates[index]);
                 const date = parseLocalDate(chart.dates[index]);
-                if (index === chart.dates.length - 1) return formatMonthYear(chart.dates[index]);
-                if (date.getMonth() === 0 && date.getFullYear() % 2 === 0) {
-                  return 'Jan ' + date.getFullYear();
-                }
-                return '';
+                if (date.getMonth() !== 0) return '';
+
+                // Reserve space for the price axis and keep tilted labels 24px apart.
+                const plotWidth = Math.max(1, this.chart.width - 70);
+                const minMonths = Math.ceil(24 * last / plotWidth);
+                const stepYears = 2 * Math.ceil(minMonths / 24);
+                if (last - index < minMonths || date.getFullYear() % stepYears !== 0) return '';
+                return 'Jan ' + date.getFullYear();
               },
               font: { size: 10 }
             },

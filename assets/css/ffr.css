@@ -153,7 +153,7 @@
 .ffr-mini.is-failed .ffr-ctl-group, .ffr-mini.is-failed .ffr-mapwrap, .ffr-mini.is-failed .ffr-legend { display: none; }
 .ffr-mini-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .ffr-mini-foot .ffr-legend { margin-top: 0; }
-.ffr-hood { background: #ffffff; font-family: 'DM Sans', sans-serif; color: #1b1b1b; padding: 0 0 48px; }
+.ffr-hood { background: #ffffff; font-family: 'DM Sans', sans-serif; color: #1b1b1b; padding: 16px 0 48px; }
 .ffr-hood .ffr-controls { justify-content: space-between; }
 .ffr-hood .ffr-lists { margin-top: 0; }
 .ffr-hood .ffr-tablewrap { margin-top: 20px; }
