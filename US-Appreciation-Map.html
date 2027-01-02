@@ -19,12 +19,12 @@
   <meta name="description" content="Interactive map of U.S. home appreciation by city. Zoom from the whole country down to city boundaries and compare 1, 3, 5, 10, 20 and 25-year changes in home values for nearly 17,000 cities and towns.">
   <link rel="canonical" href="https://flatfee-realtor.com/US-Appreciation-Map.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="U.S. Home Appreciation Map by City">
+  <meta property="og:title" content="U.S. Home Price Heat Map: Appreciation by City">
   <meta property="og:description" content="Interactive map of U.S. home appreciation by city. Zoom from the whole country down to city boundaries and compare 1, 3, 5, 10, 20 and 25-year changes in home values for nearly 17,000 cities and towns.">
   <meta property="og:url" content="https://flatfee-realtor.com/US-Appreciation-Map.html">
 
 
-  <title>U.S. Home Appreciation Map by City</title>
+  <title>U.S. Home Price Heat Map: Appreciation by City</title>
   <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/dropdown/css/style.css">
   <link rel="stylesheet" href="assets/socicon/css/styles.css">
@@ -209,7 +209,7 @@
 /* ---- Page header (same look as the ranking pages) ---- */
 .sf-rankings-section { padding: 56px 0 44px; background: #ffffff; border-bottom: 1px solid #ece8df; }
 .sf-rankings-section .section-label { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #936d1c; margin-bottom: 0.5rem; display: block; }
-.sf-rankings-section h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 700; color: #1b1b1b; line-height: 1.2; margin-bottom: 0.8rem; }
+.sf-rankings-section h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 700; color: #1b1b1b; line-height: 1.2; margin-bottom: 0.8rem; text-wrap: balance; }
 .rankings-accent-line { width: 48px; height: 4px; background: #d4a853; border-radius: 2px; }
 .ranking-sub { font-family: 'DM Sans', sans-serif; font-size: 0.97rem; color: #555; line-height: 1.8; margin-bottom: 1.4rem; }
 
@@ -305,8 +305,6 @@
 .ffr-about { padding: 44px 0 60px; }
 .ffr-about p { max-width: 760px; margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #555555; }
 .ffr-about p.ffr-source { margin-top: 22px; font-size: 13px; line-height: 1.6; color: #6b6b6b; }
-.ffr-about a { color: #2c5364; font-weight: 600; }
-.ffr-about a:hover { color: #2f6e65; }
 .ffr-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; max-width: 990px; }
 .ffr-guide.ffr-guide-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 654px; }
 .ffr-guide-item { border: 1px solid #e3dfd5; border-radius: 14px; padding: 18px 18px 16px; background: #ffffff; }
@@ -416,10 +414,10 @@
                 </div>
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav nav-dropdown navbar-nav-top-padding" data-app-modern-menu="true"><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="index.html">Home</a></li>
-                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Process</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sfbay.html">SF Bay</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="locations.html">Locations</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="blog.html">Blog</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="properties.html">Properties</a></li></ul>
+                <ul class="navbar-nav nav-dropdown navbar-nav-top-padding" data-app-modern-menu="true"><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Buy</a></li>
+                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sell.html">Sell</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sfbay.html">SF Bay</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="locations.html">Locations</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="blog.html">Blog</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="properties.html">Properties</a></li></ul>
 
-                <div class="navbar-buttons mbr-section-btn"><a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Rankings</a> <a class="btn btn-black display-4" href="contact.html">Contact</a></div>
+                <div class="navbar-buttons mbr-section-btn"><a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Heat Maps</a> <a class="btn btn-black display-4" href="contact.html">Contact</a></div>
             </div>
         </div>
     </nav>
@@ -434,7 +432,7 @@
     <div class="row align-items-center gy-4">
       <div class="col-lg-5">
         <span class="section-label">Real Estate Data</span>
-        <h1>U.S. Home Appreciation Map</h1>
+        <h1>U.S. Home Price Heat Map</h1>
         <div class="rankings-accent-line"></div>
       </div>
       <div class="col-lg-7">
@@ -524,7 +522,7 @@
         <p class="ffr-guide-text">Move or zoom, and the ranking recalculates for the cities on screen.</p>
       </div>
     </div>
-    <p class="ffr-guide-more">Buying in California? Open the <a href="California-Appreciation-Map.html">California map</a>.</p>
+    <p class="ffr-guide-more">Buying in California? Open the <a href="California-Appreciation-Map.html" class="ffr-text-link">California map</a>.</p>
     <p class="ffr-source">Source: Zillow Home Value Index for single-family homes. Boundaries: U.S. Census Bureau, 2022; towns without one stay as dots, placed from the open US Cities Database. City sizes are approximate, from Zillow's ranking. Cashback estimates are for California, where we work.</p>
   </div>
 </section>
@@ -572,13 +570,13 @@
 
             <!-- Column 3: Appreciation Rankings -->
             <div class="col-6 col-md-6 col-lg-3 mb-4">
-                <h5 class="footer-heading">Rankings</h5>
+                <h5 class="footer-heading">Heat Maps</h5>
                 <ul class="footer-links">
-                    <li><a href="Appreciation-Rankings-Hub.html">Real Estate Appreciation Hub</a></li>
-                    <li><a href="California-Appreciation-Map.html">Bay Area Appreciation Map</a></li>
-                    <li><a href="California-Appreciation-Map.html?region=southern-california">Southern CA Appreciation Map</a></li>
-                    <li><a href="California-Appreciation-Map.html?region=all-of-california">California Appreciation Map</a></li>
-                    <li><a href="US-Appreciation-Map.html">US Appreciation Map</a></li>
+                    <li><a href="Appreciation-Rankings-Hub.html">Heat Maps and Rankings Hub</a></li>
+                    <li><a href="California-Appreciation-Map.html">Bay Area Heat Map</a></li>
+                    <li><a href="California-Appreciation-Map.html?region=southern-california">Southern CA Heat Map</a></li>
+                    <li><a href="California-Appreciation-Map.html?region=all-of-california">California Heat Map</a></li>
+                    <li><a href="US-Appreciation-Map.html">US Heat Map</a></li>
                     <li><a href="US-Neighborhood-Appreciation-Ranking.html">Neighborhood Level Rankings</a></li>
                 </ul>
             </div>
@@ -587,6 +585,7 @@
             <div class="col-6 col-md-6 col-lg-3 mb-4">
                 <h5 class="footer-heading">Company</h5>
                 <ul class="footer-links">
+                    <li><a href="sell.html">Sell Your Home</a></li>
                     <li><a href="reviews.html">Client Reviews</a></li>
                     <li><a href="properties.html">Closed Properties</a></li>
                     <li><a href="blog.html">Our Blog</a></li>
@@ -634,7 +633,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
   window.ffrMapsReady = function () { window.__ffrMapsReady = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsReady(); };
   window.gm_authFailure = function () { window.__ffrMapsAuthFailed = true; if (window.FFRAppreciationMap) window.FFRAppreciationMap.mapsFailed('auth'); };
 </script>
-<script src="assets/js/us-appreciation-map.js?v=6" defer></script>
+<script src="assets/js/us-appreciation-map.js?v=7" defer></script>
 <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD81IOrhUrp-0W_tG9TlbvvRPbfWk6qsHY&v=weekly&loading=async&callback=ffrMapsReady"></script>
 
  </body>

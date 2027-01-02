@@ -973,3 +973,26 @@ blockquote {
     row-gap: 6px;
   }
 }
+
+/* Desktop menu: keep every menu item on one line, so a word never splits in two */
+@media (min-width: 992px) {
+  .cid-uTZO3wYcT2 .navbar-nav .nav-link {
+    white-space: nowrap;
+  }
+}
+
+/* Links inside a sentence: FAQ answers, and any link that carries the ffr-text-link class.
+   A thin underline on every page, so they read as links before you hover. */
+.panel-collapse .panel-body a,
+a.ffr-text-link,
+a.ffr-text-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* Outside the FAQ these links were each a different colour and weight: make them black, and as bold as the text around them */
+a.ffr-text-link,
+a.ffr-text-link:hover {
+  color: #000000;
+  font-weight: inherit;
+}

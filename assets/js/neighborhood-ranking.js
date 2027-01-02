@@ -141,7 +141,7 @@
           line.appendChild(el('strong', null, usd(cash)));
           line.appendChild(document.createTextNode('. That is the 2.5% seller-paid commission less our flat fee.'));
         } else {
-          line.appendChild(document.createTextNode('Buying in ' + c.name + '? We represent buyers for a flat fee and rebate the rest of the commission.'));
+          line.appendChild(document.createTextNode('Buying in ' + c.name + '? We charge a flat fee and rebate the rest of the commission. Selling? Same flat fee.'));
         }
         box.appendChild(line);
         var acts = el('div', 'ffr-card-actions');

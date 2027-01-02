@@ -16,7 +16,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
   <link rel="shortcut icon" href="assets/images/logo20final-128x90.png" type="image/x-icon">
-  <meta name="description" content="Read client reviews of our California flat-fee buyer agent service, negotiation support, and cashback outcomes across major markets.">
+  <meta name="description" content="Read client reviews of our California flat-fee real estate service, negotiation support, and cashback outcomes across major markets.">
   
   
   <title>Client Reviews</title>
@@ -406,6 +406,20 @@
         font-size: 0.92rem !important;
       }
     }
+    /* Long reviews: the card shows one passage, and "Read full review" unfolds the rest in place */
+    .gallery3.cid-uqtCcwMCqO .rv-more { display: none; }
+    .gallery3.cid-uqtCcwMCqO .rv-open .rv-more { display: inline; }
+    .gallery3.cid-uqtCcwMCqO .rv-open .rv-dots { display: none; }
+    .gallery3.cid-uqtCcwMCqO .item-content .mbr-text { flex: 0 0 auto; }
+    .gallery3.cid-uqtCcwMCqO .rv-toggle { align-self: flex-start; margin-top: 14px; padding: 0; border: 0; background: none; font: 600 0.92rem/1.4 'DM Sans', sans-serif; color: #2a7569; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+    .gallery3.cid-uqtCcwMCqO .rv-toggle:hover { color: #1b5a50; }
+    .gallery3.cid-uqtCcwMCqO .rv-toggle:focus-visible { outline: 2px solid #39847a; outline-offset: 3px; }
+    /* Source logos. Google reviews carry the Google badge where the Zillow reviews carry the Zillow logo.
+       The Zillow picture is mostly empty margin around a small logo, so it is shown cropped to the logo;
+       the two are then sized to look alike. Every card gets the same header height, so the names line up across a row. */
+    .gallery3.cid-uqtCcwMCqO .item-img { min-height: 95px; }
+    .gallery3.cid-uqtCcwMCqO .item-img img:not(.rv-google-img) { width: 172px !important; max-width: 172px !important; height: 71px !important; object-fit: cover; object-position: 46% 0; position: relative; top: 5px; }
+    .gallery3.cid-uqtCcwMCqO .item-img img.rv-google-img { width: 167px !important; max-width: 167px !important; height: 70px !important; object-fit: cover; }
 </style>
 <!-- /SHARED MENU/FOOTER STYLES -->
 
@@ -481,10 +495,10 @@
                 </div>
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav nav-dropdown navbar-nav-top-padding" data-app-modern-menu="true"><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="index.html">Home</a></li>
-                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Process</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sfbay.html">SF Bay</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="locations.html">Locations</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="blog.html">Blog</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="properties.html">Properties</a></li></ul>
+                <ul class="navbar-nav nav-dropdown navbar-nav-top-padding" data-app-modern-menu="true"><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Buy</a></li>
+                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sell.html">Sell</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sfbay.html">SF Bay</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="locations.html">Locations</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="blog.html">Blog</a></li><li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="properties.html">Properties</a></li></ul>
 
-                <div class="navbar-buttons mbr-section-btn"><a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Rankings</a> <a class="btn btn-black display-4" href="contact.html">Contact</a></div>
+                <div class="navbar-buttons mbr-section-btn"><a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Heat Maps</a> <a class="btn btn-black display-4" href="contact.html">Contact</a></div>
             </div>
         </div>
     </nav>
@@ -511,118 +525,146 @@
             <div class="item features-image col-12 col-md-6 col-lg-4 active">
                 <div class="item-wrapper">
                     <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="0" data-bs-slide-to="0">
+                        <img src="assets/images/Google-Reviews.jpg" alt="Google reviews, 5.0 stars" class="rv-google-img">
                     </div>
                     <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Ashish (Foster City, CA)&nbsp;</strong></h5>
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Christina (San Jose, CA)&nbsp;</strong></h5>
                         
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"I had a great experience with them. The pricing instinct were spot on, the transaction was followed up on smoothly, and the savings were substantial."<br></p>
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"<span class="rv-dots">… </span><span class="rv-more">We worked with the Goyal team for our home purchase and couldn't be more pleased. </span>From start to finish, Yulia and Vipul were thorough, responsive and gave us seasoned and experienced advice. If anything, we got quicker, better service and information from this team that previous realtors. <span class="rv-dots">… </span><span class="rv-more">Our loan agent had a hard time believing the size of the closing credit we received. </span>We would never go back to the old system. <span class="rv-dots">…</span><span class="rv-more">Thank you Yulia and Vipul!</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
                     </div>
                     
                 </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
                 <div class="item-wrapper">
                     <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="1" data-bs-slide-to="1">
-                    </div>
-                    <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Kathryn (Palo Alto, CA)&nbsp;</strong></h5>
-                        
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"We recently purchased a 4-plex with the help of Julia and Vipul. They were very patient as we’ve made multiple offers on other properties, never pushy!! They were very easy to get of hold of and were always fast to respond even late at night. They are very knowledgeable with the local real estate market and looked out for us every step of the way. I highly recommend them if you’re looking to buy or sell !!"<br></p>
-                    </div>
-                    
-                </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
-                <div class="item-wrapper">
-                    <div class="item-img">
-                        <img src="assets/images/zillow4-712x141.png" alt="" data-slide-to="2" data-bs-slide-to="2">
-                    </div>
-                    <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Surmi (Milpitas, CA)&nbsp;</strong></h5>
-                        
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Yulia and Vipul are fantastic to work with. They are so patient, understanding and always responsive. They were extremely involved, provided excellent guidance and helped us through the entire buying process. We highly recommend them and would love to work with them again the future."<br></p>
-                    </div>
-                    
-                </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
-                <div class="item-wrapper">
-                    <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="3" data-bs-slide-to="3">
-                    </div>
-                    <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Tim (Belmont, CA)&nbsp;</strong></h5>
-                        
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"We just closed on our new home and had a fantastic experience with the Goyal Team. As experienced buyers, we were looking for a flat-fee partner to help us present a more strategic and competitive offer in the Bay Area market. The Goyal Team was the perfect fit. They were incredibly responsive, professional, and refreshingly direct. After we found our ideal home, they helped us craft an offer that same night, and their sharp negotiation skills got it accepted the very next day. Throughout the 30-day closing, they were proactive, communicative, and on top of every deadline, even recommending great lenders and insurers. For savvy buyers who want a strategic edge, we cannot recommend the Goyal Team highly enough."&nbsp;<br></p>
-                    </div>
-                    
-                </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
-                <div class="item-wrapper">
-                    <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="4" data-bs-slide-to="4">
-                    </div>
-                    <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Manish (Palo Alto, CA)&nbsp;</strong></h5>
-                        
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"We had a good experience with Yulia and Vipul. We worked with them to buy the house in bay area, They were responsive and always got back to us quickly. This helped a lot during the whole process. They were also super helpful in negotiating with seller agent. They suggested correct price predictions for the properties we put offer on. They were also very good with paperwork things moved fast, and we didn’t have to worry about delays. They explained things clearly and were knowledgeable, which made it easier to understand each step. They walked us through the process and stayed involved till the end. Overall, we felt supported and things went smoothly."<br></p>
-                    </div>
-                    
-                </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
-                <div class="item-wrapper">
-                    <div class="item-img">
-                        <img src="assets/images/zillow4-712x141.png" alt="" data-slide-to="5" data-bs-slide-to="5">
-                    </div>
-                    <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7">
-                            <strong>Ankit (Fremont, CA)</strong></h5>
-                        
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Julia did an outstanding job assisting us with the purchase of our home. Her knowledge, responsiveness, and transparency were commendable. Her expertise in market geography and negotiation played a crucial role in successfully closing this deal in a competitive market. Among the real estate transactions we’ve experienced, this one was the smoothest. I highly recommend Julia for your real estate needs."</p>
-                    </div>
-                    
-                </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
-                <div class="item-wrapper">
-                    <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="6" data-bs-slide-to="6">
+                        <img src="assets/images/zillow4-1057x209.png" alt="">
                     </div>
                     <div class="item-content">
                         <h5 class="item-title mbr-fonts-style display-7"><strong>Anna (Mountain View, CA)&nbsp;</strong></h5>
                         
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Julia is amazing, she is going above and beyond for her clients! She is very knowledgeable in local neighborhood areas, but also local processes, laws and common practices. She is very creative in offer structures as well to make sure the client will get the house at the fair market price. Julia has great negotiation skills with the seller agents as well and know how to position the offer and the buyer to make sure her clients would land at the top of the list. During our process to close a house Julia got a baby!!! And she never dropped the ball, she was still answering all of our questions, concerns and was able to effectively manage closing processes with all involved parties literally from the hospital! Julia exemplifies how the true Top Agent needs to be!"<br></p>
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"<span class="rv-dots">… </span><span class="rv-more">Julia is amazing, she is going above and beyond for her clients! She is very knowledgeable in local neighborhood areas, but also local processes, laws and common practices. She is very creative in offer structures as well to make sure the client will get the house at the fair market price. Julia has great negotiation skills with the seller agents as well and know how to position the offer and the buyer to make sure her clients would land at the top of the list. </span>During our process to close a house Julia got a baby!!! And she never dropped the ball, she was still answering all of our questions, concerns and was able to effectively manage closing processes with all involved parties literally from the hospital! Julia exemplifies how the true Top Agent needs to be!"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
                     </div>
                     
                 </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
                 <div class="item-wrapper">
                     <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="7" data-bs-slide-to="7">
+                        <img src="assets/images/Google-Reviews.jpg" alt="Google reviews, 5.0 stars" class="rv-google-img">
                     </div>
                     <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Chaitanya (Ukiah, CA)&nbsp;</strong></h5>
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Arun (San Ramon, CA)&nbsp;</strong></h5>
                         
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Yulia and Vipul were exceptional throughout our recent property purchase. Their in-depth knowledge of the real estate processes was invaluable. What truly set them apart was their approachable and patient demeanor. They answered all my questions thoroughly, patiently addressed my concerns, and made the entire process feel smooth and stress-free. Their unique cash-back approach offers a significant advantage for buyers like us, creating a win-win situation. I highly recommend Yulia and Vipul to anyone looking to buy or sell in California and Florida. Their expertise, professionalism, and commitment to their clients are truly commendable."<br></p>
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"At first, I was apprehensive about going with an unknown agent. My first call with Vipul made me feel at ease. <span class="rv-dots">… </span><span class="rv-more">He clarified all my questions to complete satisfaction. Thereon, I made 2 offers. He advised me right strategies on when to use contingencies, short escrow.. to stay competitive with other buyers. </span>In the end, the last offer was gonna fall through coz of 30-40K difference. He negotiated and closed the deal in favor of me. <span class="rv-dots">…</span><span class="rv-more">Overall, he is an expert in his business, very responsive, provides the right guidance at the right time and ensures your best interests are taken care of.</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
                     </div>
                     
                 </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
                 <div class="item-wrapper">
                     <div class="item-img">
-                        <img src="assets/images/zillow4-712x141.png" alt="" data-slide-to="8" data-bs-slide-to="8">
+                        <img src="assets/images/Google-Reviews.jpg" alt="Google reviews, 5.0 stars" class="rv-google-img">
                     </div>
                     <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7">
-                            <strong>Praveen (Merced, CA)</strong></h5>
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Sam (Aptos, CA)&nbsp;</strong></h5>
                         
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"I had the pleasure of working with Julia and Vipul’s team, and I cannot recommend them highly enough. Their professionalism and dedication truly set them apart. They go above and beyond in their efforts, consistently providing thorough answers to all inquiries with remarkable patience. This level of support is crucial for buyers seeking to understand the intricacies of the real estate process, including location details, comparable properties, and value assessments. The team’s responsiveness is commendable; they address requests and clarifications promptly, making the entire experience seamless. For anyone in the market for a home, Julia and Vipul are invaluable resources..."<br>
-<br></p>
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Yulia and Vipul are fantastic to work with. They are very patient and helped us with getting disclosures, discussing properties and sharing details and insights about properties for three years while we were indecisive. <span class="rv-dots">…</span><span class="rv-more">Finally when we decided to bid on a house, they wrote a very clean and competitive offer and were very quick to respond to any questions or concerns that we had throughout the process.</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
                     </div>
                     
                 </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
                 <div class="item-wrapper">
                     <div class="item-img">
-                        <img src="assets/images/zillow4-712x141.png" alt="" data-slide-to="9" data-bs-slide-to="9">
+                        <img src="assets/images/Google-Reviews.jpg" alt="Google reviews, 5.0 stars" class="rv-google-img">
+                    </div>
+                    <div class="item-content">
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>KJ (South San Francisco, CA)&nbsp;</strong></h5>
+                        
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Vipul and Yulia were the best flat fee agents I can find among the four flat fee options I tried working with. Unlike others, they didn't try to sell mortgages nor push me to always bid higher. Their comps analysis was pretty spot on: within a few percentage points if there was no bidding war. <span class="rv-dots">…</span><span class="rv-more">They're quite responsive and have turned around comps analysis and offers within 12 hours of offer deadline. Lastly, their blogposts were quite informative and helpful to our shopping strategy.</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
+                <div class="item-wrapper">
+                    <div class="item-img">
+                        <img src="assets/images/zillow4-1057x209.png" alt="">
+                    </div>
+                    <div class="item-content">
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Tim (Belmont, CA)&nbsp;</strong></h5>
+                        
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"<span class="rv-dots">… </span><span class="rv-more">We just closed on our new home and had a fantastic experience with the Goyal Team. As experienced buyers, we were looking for a flat-fee partner to help us present a more strategic and competitive offer in the Bay Area market. The Goyal Team was the perfect fit. </span>They were incredibly responsive, professional, and refreshingly direct. After we found our ideal home, they helped us craft an offer that same night, and their sharp negotiation skills got it accepted the very next day. <span class="rv-dots">…</span><span class="rv-more">Throughout the 30-day closing, they were proactive, communicative, and on top of every deadline, even recommending great lenders and insurers. For savvy buyers who want a strategic edge, we cannot recommend the Goyal Team highly enough.</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
+                <div class="item-wrapper">
+                    <div class="item-img">
+                        <img src="assets/images/Google-Reviews.jpg" alt="Google reviews, 5.0 stars" class="rv-google-img">
+                    </div>
+                    <div class="item-content">
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Daniel (Panorama City, CA)&nbsp;</strong></h5>
+                        
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Yulia and Vipul are a great team that worked around the clock to help me secure my new home. I came to them with a situation where I needed to submit an offer quickly and they responded immediately and effectively, negotiated on my behalf, and got the purchase done. Getting money back on the transaction was icing on the cake. <span class="rv-dots">…</span><span class="rv-more">I've already talked to friends about how great it was working with them.</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
+                <div class="item-wrapper">
+                    <div class="item-img">
+                        <img src="assets/images/Google-Reviews.jpg" alt="Google reviews, 5.0 stars" class="rv-google-img">
+                    </div>
+                    <div class="item-content">
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Nikita (Mountain View, CA)&nbsp;</strong></h5>
+                        
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Highly recommend Yulia and Vipul from Goyal Team! They were always available and very helpful, even considering they're low flat fee broker who saved us nearly $40k in commissions! Much better than [another broker], who we fired after one day."<br></p>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
+                <div class="item-wrapper">
+                    <div class="item-img">
+                        <img src="assets/images/zillow4-1057x209.png" alt="">
+                    </div>
+                    <div class="item-content">
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Kathryn (Palo Alto, CA)&nbsp;</strong></h5>
+                        
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"<span class="rv-dots">… </span><span class="rv-more">We recently purchased a 4-plex with the help of Julia and Vipul. </span>They were very patient as we’ve made multiple offers on other properties, never pushy!! They were very easy to get of hold of and were always fast to respond even late at night. They are very knowledgeable with the local real estate market and looked out for us every step of the way. <span class="rv-dots">…</span><span class="rv-more">I highly recommend them if you’re looking to buy or sell !!</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
+                <div class="item-wrapper">
+                    <div class="item-img">
+                        <img src="assets/images/zillow4-712x141.png" alt="">
+                    </div>
+                    <div class="item-content">
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Ankit (Fremont, CA)&nbsp;</strong></h5>
+                        
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"<span class="rv-dots">… </span><span class="rv-more">Julia did an outstanding job assisting us with the purchase of our home. </span>Her knowledge, responsiveness, and transparency were commendable. Her expertise in market geography and negotiation played a crucial role in successfully closing this deal in a competitive market. Among the real estate transactions we’ve experienced, this one was the smoothest. <span class="rv-dots">…</span><span class="rv-more">I highly recommend Julia for your real estate needs.</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
+                <div class="item-wrapper">
+                    <div class="item-img">
+                        <img src="assets/images/zillow4-712x141.png" alt="">
                     </div>
                     <div class="item-content">
                         <h5 class="item-title mbr-fonts-style display-7"><strong>Triveni (American Canyon, CA)&nbsp;</strong></h5>
@@ -631,27 +673,17 @@
                     </div>
                     
                 </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
+            </div>
+            <div class="item features-image col-12 col-md-6 col-lg-4">
                 <div class="item-wrapper">
                     <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="10" data-bs-slide-to="10">
+                        <img src="assets/images/zillow4-712x141.png" alt="">
                     </div>
                     <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Sophia (San Bruno, CA)&nbsp;</strong></h5>
+                        <h5 class="item-title mbr-fonts-style display-7"><strong>Praveen (Merced, CA)&nbsp;</strong></h5>
                         
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Yulia and Vipul were very responsive and patient with our transaction. They did not try to sell or push on anything. We got good advice and resources from them. Their web portal is also very nicely done and informative. We would work with them again."<br></p>
-                    </div>
-                    
-                </div>
-            </div><div class="item features-image col-12 col-md-6 col-lg-4">
-                <div class="item-wrapper">
-                    <div class="item-img">
-                        <img src="assets/images/zillow4-1057x209.png" alt="" data-slide-to="11" data-bs-slide-to="11">
-                    </div>
-                    <div class="item-content">
-                        <h5 class="item-title mbr-fonts-style display-7"><strong>Yashwanth (Dansville, CA)&nbsp;</strong></h5>
-                        
-                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"Julia (and Vipul) did an amazing job in helping us through our home buying process. In the current real estate market, Julia's cash back value proposition is quite unique and compelling. This was a great fit for what we were looking for and it also helped compete effectively with other offers. Both of them were very patient with our questions and very responsive. Would highly recommend!"<br></p>
+                        <p class="mbr-text mbr-fonts-style mt-3 display-4">"<span class="rv-dots">… </span><span class="rv-more">I had the pleasure of working with Julia and Vipul’s team, and I cannot recommend them highly enough. Their professionalism and dedication truly set them apart. </span>They go above and beyond in their efforts, consistently providing thorough answers to all inquiries with remarkable patience. This level of support is crucial for buyers seeking to understand the intricacies of the real estate process, including location details, comparable properties, and value assessments. <span class="rv-dots">…</span><span class="rv-more">The team’s responsiveness is commendable; they address requests and clarifications promptly, making the entire experience seamless. For anyone in the market for a home, Julia and Vipul are invaluable resources...</span>"<br></p>
+                        <button type="button" class="rv-toggle" aria-expanded="false">Read full review</button>
                     </div>
                     
                 </div>
@@ -661,6 +693,17 @@
         </div>
     </div>
 </section>
+<script>
+// "Read full review" unfolds the rest of a long review in place; "Show less" folds it back.
+document.querySelectorAll('.rv-toggle').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var open = btn.closest('.item-content').classList.toggle('rv-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Show less' : 'Read full review';
+  });
+});
+</script>
+<noscript><style>.rv-more { display: inline !important; } .rv-dots, .rv-toggle { display: none !important; }</style></noscript>
 
 <!-- ===== REDESIGNED FOOTER ===== -->
 <footer class="footer-redesigned">
@@ -705,13 +748,13 @@
 
             <!-- Column 3: Appreciation Rankings -->
             <div class="col-6 col-md-6 col-lg-3 mb-4">
-                <h5 class="footer-heading">Rankings</h5>
+                <h5 class="footer-heading">Heat Maps</h5>
                 <ul class="footer-links">
-                    <li><a href="Appreciation-Rankings-Hub.html">Real Estate Appreciation Hub</a></li>
-                    <li><a href="California-Appreciation-Map.html">Bay Area Appreciation Map</a></li>
-                    <li><a href="California-Appreciation-Map.html?region=southern-california">Southern CA Appreciation Map</a></li>
-                    <li><a href="California-Appreciation-Map.html?region=all-of-california">California Appreciation Map</a></li>
-                    <li><a href="US-Appreciation-Map.html">US Appreciation Map</a></li>
+                    <li><a href="Appreciation-Rankings-Hub.html">Heat Maps and Rankings Hub</a></li>
+                    <li><a href="California-Appreciation-Map.html">Bay Area Heat Map</a></li>
+                    <li><a href="California-Appreciation-Map.html?region=southern-california">Southern CA Heat Map</a></li>
+                    <li><a href="California-Appreciation-Map.html?region=all-of-california">California Heat Map</a></li>
+                    <li><a href="US-Appreciation-Map.html">US Heat Map</a></li>
                     <li><a href="US-Neighborhood-Appreciation-Ranking.html">Neighborhood Level Rankings</a></li>
                 </ul>
             </div>
@@ -720,6 +763,7 @@
             <div class="col-6 col-md-6 col-lg-3 mb-4">
                 <h5 class="footer-heading">Company</h5>
                 <ul class="footer-links">
+                    <li><a href="sell.html">Sell Your Home</a></li>
                     <li><a href="reviews.html">Client Reviews</a></li>
                     <li><a href="properties.html">Closed Properties</a></li>
                     <li><a href="blog.html">Our Blog</a></li>

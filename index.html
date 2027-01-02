@@ -43,10 +43,10 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
   <link rel="shortcut icon" href="assets/images/logo20final-128x90.png" type="image/x-icon">
-  <meta name="description" content="Flat Fee Realtor, Highest Cashback, Top 1% Realtor CA">
+  <meta name="description" content="Flat fee Realtor in California for buyers and sellers. Big cashback for buyers, one flat fee for sellers. Top 1% Realtors with all 5-star reviews.">
 
 
-  <title>Flat Fee Cash Back Buyer Agent</title>
+  <title>Flat Fee Cash Back Agent</title>
   <link rel="stylesheet" href="assets/web/assets/mobirise-icons2/mobirise2.css">
   <link rel="stylesheet" href="assets/web/assets/mobirise-icons/mobirise-icons.css">
   <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
@@ -624,12 +624,22 @@
       flex-shrink: 0;
       line-height: 1;
     }
+        /* Source logos in the card headers, sized to look alike. The Zillow picture is mostly empty margin
+       around a small logo, so it is shown cropped to the logo. */
     .review-source-img {
-      height: 17px;
-      width: auto;
-      opacity: 0.6;
+      height: 30px;
+      width: 68px;
+      object-fit: cover;
+      object-position: 46% 0;
+      opacity: 0.9;
       flex-shrink: 0;
-      margin-top: 1px;
+      margin-top: -3px;
+    }
+    .review-source-img.review-source-google {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      margin-top: -5px;
     }
     /* 7-line clamp on review text */
     .review-text {
@@ -639,7 +649,7 @@
       line-height: 1.75;
       font-style: italic;
       display: -webkit-box;
-      -webkit-line-clamp: 7;
+      -webkit-line-clamp: 13;
       -webkit-box-orient: vertical;
       overflow: hidden;
       flex: 1;
@@ -709,7 +719,6 @@
       .reviews-carousel-wrap { padding: 0 48px; }
       #reviewsCarousel .carousel-control-prev { left: -48px; }
       #reviewsCarousel .carousel-control-next { right: -48px; }
-      .review-col:nth-child(3) { display: none !important; }
     }
     /* Mobile: show 1 per slide, hide 2nd & 3rd cols */
     @media (max-width: 575px) {
@@ -718,10 +727,48 @@
       .reviews-carousel-wrap { padding: 0 42px; }
       #reviewsCarousel .carousel-control-prev { left: -42px; }
       #reviewsCarousel .carousel-control-next { right: -42px; }
-      .review-col:nth-child(n+2) { display: none !important; }
     }
 </style>
 <!-- /REVIEWS CAROUSEL STYLES -->
+
+<!-- SELLER BLOCK STYLES -->
+<style>
+    /* ===== SELLER SERVICE HIGHLIGHT ===== */
+    .sellsec { background: #fcfbf8; border-top: 1px solid #e8e2d8; padding: 44px 0; font-family: 'DM Sans', sans-serif; color: #1a1a1a; }
+    .sellsec-wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-areas: "photo copy" "photo links"; gap: 22px clamp(28px, 4vw, 60px); }
+    .sellsec-copy { grid-area: copy; align-self: end; }
+    .sellsec-eyebrow { display: block; font-size: 0.78rem; line-height: 1.4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #2a7569; }
+    .sellsec-heading { margin: 8px 0 12px; font: 800 clamp(1.8rem, 2.8vw, 2.4rem)/1.14 'Playfair Display', serif; text-wrap: balance; color: #1a1a1a; }
+    .sellsec-text { margin: 0; font-size: 1rem; line-height: 1.55; color: #505050; text-wrap: pretty; }
+    .sellsec-links { grid-area: links; align-self: start; display: flex; flex-wrap: wrap; gap: 12px; }
+    .sellsec-links a { display: inline-block; flex: 0 0 auto; background: transparent; color: #232323; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600; line-height: 1.5; text-align: center; white-space: nowrap; padding: 13px 30px; border-radius: 6px; border: 1px solid #cccccc; text-decoration: none; transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease; }
+    .sellsec-links a:hover { border-color: #232323; color: #000000; text-decoration: none; }
+    .sellsec-links a:first-child { background: #232323; color: #ffffff; font-weight: 700; border-color: #232323; box-shadow: 0 2px 2px rgba(0,0,0,0.2); }
+    .sellsec-links a:first-child:hover { background: #000000; border-color: #000000; color: #ffffff; }
+    .sellsec a:focus-visible { outline: 3px solid #12665a; outline-offset: 4px; }
+    .sellsec-photo { grid-area: photo; align-self: center; margin: 0; }
+    .sellsec-photo a { position: relative; display: block; border-radius: 10px; box-shadow: 0 0 0 1px #dddcd6, 0 4px 16px rgba(25, 44, 49, 0.07); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .sellsec-photo a:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px #39847a, 0 10px 28px rgba(25, 44, 49, 0.14); }
+    .sellsec-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 42%; border-radius: inherit; }
+    .sellsec-card { position: absolute; left: 12px; bottom: 12px; padding: 9px 14px 10px; background: rgba(255, 255, 255, 0.96); border: 1px solid #e3dfd5; border-radius: 8px; box-shadow: 0 2px 8px rgba(27, 27, 27, 0.12); }
+    .sellsec-card span { display: block; font-size: 12.5px; line-height: 1.3; font-weight: 500; color: #555555; }
+    .sellsec-card strong { display: block; margin-top: 2px; font-size: 22px; line-height: 1.1; font-weight: 700; color: #2a7569; font-variant-numeric: tabular-nums; }
+    @media (max-width: 575.98px), (min-width: 768px) and (max-width: 1199.98px) {
+      .sellsec-links a { flex: 1 1 auto; padding-left: 20px; padding-right: 20px; }
+    }
+    @media (max-width: 767.98px) {
+      .sellsec { padding: 32px 0; }
+      .sellsec-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "photo" "links"; gap: 18px; }
+      .sellsec-heading { margin: 6px 0 10px; }
+      .sellsec-text { font-size: 0.95rem; }
+      .sellsec-card { left: 8px; bottom: 8px; padding: 7px 11px 8px; }
+      .sellsec-card strong { font-size: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sellsec-photo a, .sellsec-photo a:hover { transition: none; transform: none; }
+    }
+</style>
+<!-- /SELLER BLOCK STYLES -->
 
 <!-- APPRECIATION MAP BLOCK STYLES -->
 <style>
@@ -1280,15 +1327,15 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav nav-dropdown navbar-nav-top-padding" data-app-modern-menu="true">
-                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="index.html">Home</a></li>
-                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Process</a></li>
+                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="process.html">Buy</a></li>
+                    <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sell.html">Sell</a></li>
                     <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="sfbay.html">SF Bay</a></li>
                     <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="locations.html">Locations</a></li>
                     <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="blog.html">Blog</a></li>
                     <li class="nav-item"><a class="nav-link link text-black text-primary display-4" href="properties.html">Properties</a></li>
                 </ul>
                 <div class="navbar-buttons mbr-section-btn">
-                    <a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Rankings</a>
+                    <a class="btn btn-rankings-outline display-4" href="Appreciation-Rankings-Hub.html">Heat Maps</a>
                     <a class="btn btn-black display-4" href="contact.html">Contact</a>
                 </div>
             </div>
@@ -1324,9 +1371,9 @@
                     <div class="hub-card-overlay"></div>
                     <div class="hub-card-content">
                         <span class="hub-card-pill">Featured Resource</span>
-                        <div class="hub-card-title">Real Estate Appreciation Trends</div>
+                        <div class="hub-card-title">Home Price Heat Maps</div>
                         <div class="hub-card-desc">Which cities and neighborhoods have given the highest returns? Explore long-term appreciation trends across the Bay Area and California. Make an informed purchase decision.</div>
-                        <span class="hub-card-link">Explore Rankings <span class="arrow">&#8594;</span></span>
+                        <span class="hub-card-link">Explore Heat Maps <span class="arrow">&#8594;</span></span>
                     </div>
                 </a>
             </div>
@@ -1346,7 +1393,7 @@
             <div class="content-wrapper">
                 <div class="text-section">
                     <h1>Our Mission</h1>
-                    <p>We were founded with the mission of modernizing the real estate purchase process. For an agent, a 3M house doesn't require 3 times the effort of a 1M house. So why should the commission be 3 times? We believe that the percentage based commission is outdated!</p>
+                    <p>We were founded with the mission of modernizing how homes are bought and sold. For an agent, a 3M house doesn't require 3 times the effort of a 1M house. So why should the commission be 3 times? We believe that the percentage based commission is outdated!</p>
                     <h3>What You Get:</h3>
                     <ul>
                         <li>Highly rated full service representation</li>
@@ -1357,7 +1404,7 @@
                     </ul>
                     <h3>How It Works:</h3>
                     <p>A typical agent spends the majority of their effort in client acquisition (advertising, calling, distributing flyers, etc). We acquire clients by making our pricing model attractive and providing great service.</p>
-                    <p><strong>Read more about <a href="process.html"> our process </a> and check out our FAQs below.</strong></p>
+                    <p><strong>Read more about <a href="process.html" class="ffr-text-link">our process</a> and check out our FAQs below.</strong></p>
                 </div>
                 <div class="calculator-section">
                     <div class="calculator-container">
@@ -1402,12 +1449,36 @@
     </div>
 </div>
 
+<!-- ===== SELLER SERVICE HIGHLIGHT ===== -->
+<section class="sellsec" aria-labelledby="sellsec-heading">
+    <div class="container">
+        <div class="sellsec-wrap">
+            <figure class="sellsec-photo">
+                <a href="sell.html" aria-label="See what our seller service includes">
+                    <img src="assets/images/160-santa-rita-ave-palo-alto.jpg" width="1440" height="959" alt="Single-story home with a landscaped front garden" loading="lazy" decoding="async">
+                    <span class="sellsec-card" aria-hidden="true"><span>On a $1M sale, you save</span><strong>$18,105</strong></span>
+                </a>
+            </figure>
+            <div class="sellsec-copy">
+                <span class="sellsec-eyebrow">For Sellers</span>
+                <h2 class="sellsec-heading" id="sellsec-heading">Selling Your Home? Same Flat Fee.</h2>
+                <p class="sellsec-text">You get full service, from pricing to open houses, for the same flat fee instead of a percentage of your sale price.</p>
+            </div>
+            <div class="sellsec-links">
+                <a href="sell.html">See Seller Services</a>
+                <a href="contact.html">Call / Text 408-682-0855</a>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- ===== /SELLER SERVICE HIGHLIGHT ===== -->
+
 <!-- ===== APPRECIATION MAP HIGHLIGHT ===== -->
 <section class="appmap-section" aria-labelledby="appmap-heading">
     <div class="container">
         <div class="appmap-wrap">
             <div class="appmap-copy">
-                <span class="appmap-eyebrow">Appreciation Maps</span>
+                <span class="appmap-eyebrow">Heat Maps</span>
                 <h2 class="appmap-heading" id="appmap-heading">Where Are Home Values Rising?</h2>
                 <p class="appmap-text">Compare cities across Bay Area, California and the U.S. See how single-family home values changed over 1, 3, 5, 10, 20 or 25 years.</p>
             </div>
@@ -1465,10 +1536,10 @@
             <a href="Appreciation-Rankings-Hub.html" class="resource-card">
                 <div class="resource-card-img">
                     <img src="assets/images/ranking.png" alt="Real Estate Appreciation Rankings" loading="lazy">
-                    <div class="resource-card-tag">Rankings</div>
+                    <div class="resource-card-tag">Heat Maps</div>
                 </div>
                 <div class="resource-card-body">
-                    <h3 class="resource-card-title">Real Estate Trends &amp; Rankings</h3>
+                    <h3 class="resource-card-title">Home Price Heat Maps &amp; Rankings</h3>
                     <p class="resource-card-excerpt">Which cities and neighborhoods have appreciated the most? Explore long-term trends across the Bay Area, Southern CA, and nationally.</p>
                     <span class="resource-card-cta">Explore</span>
                 </div>
@@ -1530,18 +1601,17 @@
                     <button type="button" data-bs-target="#reviewsCarousel" data-bs-slide-to="3" aria-label="Reviews 10-12"></button>
                 </div>
                 <div class="carousel-inner">
-
-                    <!-- Slide 1: Ashish, Kathryn, Surmi -->
+                    <!-- Slide 1: Christina, Anna, Arun -->
                     <div class="carousel-item active">
                         <div class="row g-3">
                             <div class="col-12 col-md-6 col-lg-4 review-col">
                                 <div class="review-card">
                                     <div class="review-card-header">
                                         <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
+                                        <img src="assets/images/Google-Reviews.jpg" class="review-source-img review-source-google" alt="Google reviews, 5.0 stars">
                                     </div>
-                                    <p class="review-text">"I had a great experience with them. The pricing instinct were spot on, the transaction was followed up on smoothly, and the savings were substantial."</p>
-                                    <div class="review-author">Ashish &mdash; Foster City, CA</div>
+                                    <p class="review-text">"… From start to finish, Yulia and Vipul were thorough, responsive and gave us seasoned and experienced advice. If anything, we got quicker, better service and information from this team that previous realtors. … We would never go back to the old system. …"</p>
+                                    <div class="review-author">Christina &mdash; San Jose, CA</div>
                                 </div>
                             </div>
                             <div class="col-12 col-md-6 col-lg-4 review-col">
@@ -1550,69 +1620,7 @@
                                         <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                                         <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
                                     </div>
-                                    <p class="review-text">"We recently purchased a 4-plex with the help of Julia and Vipul. They were very patient, never pushy, always fast to respond even late at night. Very knowledgeable with the local real estate market and looked out for us every step of the way."</p>
-                                    <div class="review-author">Kathryn &mdash; Palo Alto, CA</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-6 col-lg-4 review-col">
-                                <div class="review-card">
-                                    <div class="review-card-header">
-                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-712x141.png" class="review-source-img" alt="Zillow">
-                                    </div>
-                                    <p class="review-text">"Yulia and Vipul are fantastic to work with. They are so patient, understanding and always responsive. They were extremely involved, provided excellent guidance and helped us through the entire buying process."</p>
-                                    <div class="review-author">Surmi &mdash; Milpitas, CA</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Slide 2: Tim, Manish, Ankit -->
-                    <div class="carousel-item">
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6 col-lg-4 review-col">
-                                <div class="review-card">
-                                    <div class="review-card-header">
-                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
-                                    </div>
-                                    <p class="review-text">"Fantastic experience with the Goyal Team. Incredibly responsive and refreshingly direct. They helped us craft an offer that same night, and their sharp negotiation skills got it accepted the very next day. Cannot recommend them highly enough."</p>
-                                    <div class="review-author">Tim &mdash; Belmont, CA</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-6 col-lg-4 review-col">
-                                <div class="review-card">
-                                    <div class="review-card-header">
-                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
-                                    </div>
-                                    <p class="review-text">"We had a good experience with Yulia and Vipul. They were responsive and always got back to us quickly. Super helpful in negotiating with the seller agent and suggested correct price predictions for properties we put offers on."</p>
-                                    <div class="review-author">Manish &mdash; Palo Alto, CA</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-6 col-lg-4 review-col">
-                                <div class="review-card">
-                                    <div class="review-card-header">
-                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-712x141.png" class="review-source-img" alt="Zillow">
-                                    </div>
-                                    <p class="review-text">"Julia did an outstanding job assisting us with the purchase of our home. Her knowledge, responsiveness, and transparency were commendable. Her expertise in negotiation played a crucial role in closing this deal in a competitive market."</p>
-                                    <div class="review-author">Ankit &mdash; Fremont, CA</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Slide 3: Anna, Chaitanya, Praveen -->
-                    <div class="carousel-item">
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6 col-lg-4 review-col">
-                                <div class="review-card">
-                                    <div class="review-card-header">
-                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
-                                    </div>
-                                    <p class="review-text">"Julia is amazing &mdash; going above and beyond for her clients! Very knowledgeable in local areas, laws and common practices. She has great negotiation skills and knows how to position the offer so clients land at the top of the list."</p>
+                                    <p class="review-text">"… During our process to close a house Julia got a baby!!! And she never dropped the ball, she was still answering all of our questions, concerns and was able to effectively manage closing processes with all involved parties literally from the hospital! Julia exemplifies how the true Top Agent needs to be!"</p>
                                     <div class="review-author">Anna &mdash; Mountain View, CA</div>
                                 </div>
                             </div>
@@ -1620,26 +1628,88 @@
                                 <div class="review-card">
                                     <div class="review-card-header">
                                         <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
+                                        <img src="assets/images/Google-Reviews.jpg" class="review-source-img review-source-google" alt="Google reviews, 5.0 stars">
                                     </div>
-                                    <p class="review-text">"Yulia and Vipul were exceptional throughout our property purchase. Their in-depth knowledge was invaluable. Approachable and patient. Their unique cash-back approach offers a significant advantage for buyers, creating a win-win situation."</p>
-                                    <div class="review-author">Chaitanya &mdash; Ukiah, CA</div>
+                                    <p class="review-text">"At first, I was apprehensive about going with an unknown agent. My first call with Vipul made me feel at ease. … In the end, the last offer was gonna fall through coz of 30-40K difference. He negotiated and closed the deal in favor of me. …"</p>
+                                    <div class="review-author">Arun &mdash; San Ramon, CA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Sam, KJ, Tim -->
+                    <div class="carousel-item">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6 col-lg-4 review-col">
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                        <img src="assets/images/Google-Reviews.jpg" class="review-source-img review-source-google" alt="Google reviews, 5.0 stars">
+                                    </div>
+                                    <p class="review-text">"Yulia and Vipul are fantastic to work with. They are very patient and helped us with getting disclosures, discussing properties and sharing details and insights about properties for three years while we were indecisive. …"</p>
+                                    <div class="review-author">Sam &mdash; Aptos, CA</div>
                                 </div>
                             </div>
                             <div class="col-12 col-md-6 col-lg-4 review-col">
                                 <div class="review-card">
                                     <div class="review-card-header">
                                         <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-712x141.png" class="review-source-img" alt="Zillow">
+                                        <img src="assets/images/Google-Reviews.jpg" class="review-source-img review-source-google" alt="Google reviews, 5.0 stars">
                                     </div>
-                                    <p class="review-text">"I had the pleasure of working with Julia and Vipul's team, and I cannot recommend them highly enough. Their professionalism and dedication truly set them apart. The team's responsiveness makes the entire experience seamless."</p>
-                                    <div class="review-author">Praveen &mdash; Merced, CA</div>
+                                    <p class="review-text">"Vipul and Yulia were the best flat fee agents I can find among the four flat fee options I tried working with. Unlike others, they didn't try to sell mortgages nor push me to always bid higher. Their comps analysis was pretty spot on: within a few percentage points if there was no bidding war. …"</p>
+                                    <div class="review-author">KJ &mdash; South San Francisco, CA</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 review-col">
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
+                                    </div>
+                                    <p class="review-text">"… They were incredibly responsive, professional, and refreshingly direct. After we found our ideal home, they helped us craft an offer that same night, and their sharp negotiation skills got it accepted the very next day. …"</p>
+                                    <div class="review-author">Tim &mdash; Belmont, CA</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Slide 4: Triveni, Sophia, Yashwanth -->
+                    <!-- Slide 3: Daniel, Nikita, Kathryn -->
+                    <div class="carousel-item">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6 col-lg-4 review-col">
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                        <img src="assets/images/Google-Reviews.jpg" class="review-source-img review-source-google" alt="Google reviews, 5.0 stars">
+                                    </div>
+                                    <p class="review-text">"Yulia and Vipul are a great team that worked around the clock to help me secure my new home. I came to them with a situation where I needed to submit an offer quickly and they responded immediately and effectively, negotiated on my behalf, and got the purchase done. Getting money back on the transaction was icing on the cake. …"</p>
+                                    <div class="review-author">Daniel &mdash; Panorama City, CA</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 review-col">
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                        <img src="assets/images/Google-Reviews.jpg" class="review-source-img review-source-google" alt="Google reviews, 5.0 stars">
+                                    </div>
+                                    <p class="review-text">"Highly recommend Yulia and Vipul from Goyal Team! They were always available and very helpful, even considering they're low flat fee broker who saved us nearly $40k in commissions! Much better than [another broker], who we fired after one day."</p>
+                                    <div class="review-author">Nikita &mdash; Mountain View, CA</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 review-col">
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
+                                    </div>
+                                    <p class="review-text">"… They were very patient as we’ve made multiple offers on other properties, never pushy!! They were very easy to get of hold of and were always fast to respond even late at night. They are very knowledgeable with the local real estate market and looked out for us every step of the way. …"</p>
+                                    <div class="review-author">Kathryn &mdash; Palo Alto, CA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 4: Ankit, Triveni, Praveen -->
                     <div class="carousel-item">
                         <div class="row g-3">
                             <div class="col-12 col-md-6 col-lg-4 review-col">
@@ -1648,7 +1718,17 @@
                                         <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                                         <img src="assets/images/zillow4-712x141.png" class="review-source-img" alt="Zillow">
                                     </div>
-                                    <p class="review-text">"Working with Team Goyal was a pleasure from start to finish. Vipul and Yulia combine their deep knowledge of the market with impressive negotiation skills. They guided us through our entire home buying journey."</p>
+                                    <p class="review-text">"… Her knowledge, responsiveness, and transparency were commendable. Her expertise in market geography and negotiation played a crucial role in successfully closing this deal in a competitive market. Among the real estate transactions we’ve experienced, this one was the smoothest. …"</p>
+                                    <div class="review-author">Ankit &mdash; Fremont, CA</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-4 review-col">
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                        <img src="assets/images/zillow4-712x141.png" class="review-source-img" alt="Zillow">
+                                    </div>
+                                    <p class="review-text">"Working with Team Goyal was a pleasure from start to finish. Vipul and Yulia form an excellent partnership, combining their deep knowledge of the market with impressive negotiation skills. They genuinely guided us through our entire home buying journey, making us feel confident and supported. They're real estate experts you can trust!"</p>
                                     <div class="review-author">Triveni &mdash; American Canyon, CA</div>
                                 </div>
                             </div>
@@ -1656,20 +1736,10 @@
                                 <div class="review-card">
                                     <div class="review-card-header">
                                         <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
+                                        <img src="assets/images/zillow4-712x141.png" class="review-source-img" alt="Zillow">
                                     </div>
-                                    <p class="review-text">"Yulia and Vipul were very responsive and patient with our transaction. They did not try to sell or push on anything. We got good advice and resources from them. Their web portal is also very nicely done and informative."</p>
-                                    <div class="review-author">Sophia &mdash; San Bruno, CA</div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-6 col-lg-4 review-col">
-                                <div class="review-card">
-                                    <div class="review-card-header">
-                                        <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                                        <img src="assets/images/zillow4-1057x209.png" class="review-source-img" alt="Zillow">
-                                    </div>
-                                    <p class="review-text">"Julia (and Vipul) did an amazing job helping us through our home buying process. Julia's cash back value proposition is quite unique and compelling. It also helped us compete effectively with other offers. Would highly recommend!"</p>
-                                    <div class="review-author">Yashwanth &mdash; Dansville, CA</div>
+                                    <p class="review-text">"… They go above and beyond in their efforts, consistently providing thorough answers to all inquiries with remarkable patience. This level of support is crucial for buyers seeking to understand the intricacies of the real estate process, including location details, comparable properties, and value assessments. …"</p>
+                                    <div class="review-author">Praveen &mdash; Merced, CA</div>
                                 </div>
                             </div>
                         </div>
@@ -1693,6 +1763,50 @@
         </div>
     </div>
 </section>
+<script>
+// Reviews carousel: three reviews to a slide on a computer, two on a tablet, one on a phone, so every review gets shown.
+// The page itself holds them three to a slide; this regroups the same cards to suit the screen.
+(function () {
+  var el = document.getElementById('reviewsCarousel'); if (!el) return;
+  var inner = el.querySelector('.carousel-inner'), dots = el.querySelector('.carousel-indicators');
+  var cols = Array.prototype.slice.call(inner.querySelectorAll('.review-col'));
+  var perSlide = 0;
+  function wanted() { return window.innerWidth >= 992 ? 3 : window.innerWidth >= 768 ? 2 : 1; }
+  function sameHeight() {                     // every slide as tall as the tallest, so the page below does not jump
+    var cards = cols.map(function (c) { return c.querySelector('.review-card'); });
+    var items = Array.prototype.slice.call(inner.querySelectorAll('.carousel-item'));
+    cards.forEach(function (c) { c.style.minHeight = ''; });
+    items.forEach(function (it) { it.style.display = 'block'; });
+    var tallest = Math.max.apply(null, cards.map(function (c) { return c.offsetHeight; }));
+    items.forEach(function (it) { it.style.display = ''; });
+    cards.forEach(function (c) { c.style.minHeight = tallest + 'px'; });
+  }
+  function build() {
+    var n = wanted();
+    if (n !== perSlide) {
+      perSlide = n;
+      var old = window.bootstrap && bootstrap.Carousel.getInstance(el); if (old) old.dispose();
+      inner.innerHTML = ''; dots.innerHTML = '';
+      for (var i = 0; i < cols.length; i += n) {
+        var item = document.createElement('div'); item.className = 'carousel-item' + (i === 0 ? ' active' : '');
+        var row = document.createElement('div'); row.className = 'row g-3';
+        cols.slice(i, i + n).forEach(function (c) { row.appendChild(c); });
+        item.appendChild(row); inner.appendChild(item);
+        var dot = document.createElement('button'); dot.type = 'button';
+        dot.setAttribute('data-bs-target', '#reviewsCarousel'); dot.setAttribute('data-bs-slide-to', String(i / n));
+        dot.setAttribute('aria-label', n === 1 ? 'Review ' + (i + 1) : 'Reviews ' + (i + 1) + '-' + Math.min(i + n, cols.length));
+        if (i === 0) { dot.className = 'active'; dot.setAttribute('aria-current', 'true'); }
+        dots.appendChild(dot);
+      }
+      if (window.bootstrap && document.readyState === 'complete') new bootstrap.Carousel(el).cycle();
+    }
+    sameHeight();
+  }
+  build();
+  window.addEventListener('load', sameHeight);
+  window.addEventListener('resize', build);
+})();
+</script>
 <!-- ===== /CLIENT REVIEWS CAROUSEL ===== -->
 
 <section data-bs-version="5.1" class="content16 cid-sFF5Wb1ZQt" id="content16-a">
@@ -1797,7 +1911,7 @@
                     </div>
                     <div id="faqAcc7" class="panel-collapse noScroll collapse" role="tabpanel" aria-labelledby="faqAccHeading7" data-bs-parent="#bootstrap-accordion_2">
                       <div class="panel-body">
-                        Yes, you can switch to another agent at any time unless you have a written contract disallowing this with the previous agent. We never sign exclusive agreements, so you are free to switch from us to another agent at any time.
+                        Yes, you can switch to another agent at any time unless you have a written contract disallowing this with the previous agent. We never sign exclusive agreements with buyers, so you are free to switch from us to another agent at any time.
                       </div>
                     </div>
                   </div>
@@ -1858,6 +1972,20 @@
                     </div>
                   </div>
 
+                  <div class="card mb-2">
+                    <div class="card-header" role="tab" id="faqAccHeading12">
+                      <a role="button" class="panel-title collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-core="" href="#faqAcc12" aria-expanded="false" aria-controls="faqAcc12">
+                        <span class="panel-title-text">Do you also represent sellers?</span>
+                        <span class="sign mbr-iconfont mbri-arrow-down"></span>
+                      </a>
+                    </div>
+                    <div id="faqAcc12" class="panel-collapse noScroll collapse" role="tabpanel" aria-labelledby="faqAccHeading12" data-bs-parent="#bootstrap-accordion_2">
+                      <div class="panel-body">
+                        Yes. We provide full service for sellers for the same flat fee. See <a href="sell.html">Seller Services</a> for details.
+                      </div>
+                    </div>
+                  </div>
+
                 </div>
             </div>
         </div>
@@ -1872,7 +2000,7 @@
       <!-- Left: Info -->
       <div class="col-12 col-lg-5 contact-v2-info">
         <h2 class="contact-v2-heading">Contact Us</h2>
-        <p class="contact-v2-subtext">Please mention where you are in your homebuying process (e.g., just thinking about it, going to open houses, or already like a house and ready to make an offer).</p>
+        <p class="contact-v2-subtext">Please mention whether you are buying or selling, and where you are in the process (e.g., just thinking about it, already like a house, or getting ready to sell).</p>
 
         <div class="contact-v2-cards">
           <div class="contact-v2-card">
@@ -1922,7 +2050,7 @@
                 <input type="text" name="Phone" placeholder="Phone" data-form-field="Phone" class="form-control display-7" id="phone-contact-v2">
               </div>
               <div class="col-12 form-group mb-3" data-for="textarea">
-                <textarea name="textarea" placeholder="Please mention phone number and where you are in your homebuying process" data-form-field="textarea" required="required" class="form-control display-7" id="textarea-contact-v2"></textarea>
+                <textarea name="textarea" placeholder="Please mention phone number, whether you are buying or selling, and where you are in the process" data-form-field="textarea" required="required" class="form-control display-7" id="textarea-contact-v2"></textarea>
               </div>
               <div class="col-12 align-center mbr-section-btn">
                 <button type="submit" class="contact-v2-btn-submit">Send Message &rarr;</button>
@@ -1976,19 +2104,20 @@
                 </ul>
             </div>
             <div class="col-6 col-md-6 col-lg-3 mb-4">
-                <h5 class="footer-heading">Rankings</h5>
+                <h5 class="footer-heading">Heat Maps</h5>
                 <ul class="footer-links">
-                    <li><a href="Appreciation-Rankings-Hub.html">Real Estate Appreciation Hub</a></li>
-                    <li><a href="California-Appreciation-Map.html">Bay Area Appreciation Map</a></li>
-                    <li><a href="California-Appreciation-Map.html?region=southern-california">Southern CA Appreciation Map</a></li>
-                    <li><a href="California-Appreciation-Map.html?region=all-of-california">California Appreciation Map</a></li>
-                    <li><a href="US-Appreciation-Map.html">US Appreciation Map</a></li>
+                    <li><a href="Appreciation-Rankings-Hub.html">Heat Maps and Rankings Hub</a></li>
+                    <li><a href="California-Appreciation-Map.html">Bay Area Heat Map</a></li>
+                    <li><a href="California-Appreciation-Map.html?region=southern-california">Southern CA Heat Map</a></li>
+                    <li><a href="California-Appreciation-Map.html?region=all-of-california">California Heat Map</a></li>
+                    <li><a href="US-Appreciation-Map.html">US Heat Map</a></li>
                     <li><a href="US-Neighborhood-Appreciation-Ranking.html">Neighborhood Level Rankings</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-6 col-lg-3 mb-4">
                 <h5 class="footer-heading">Company</h5>
                 <ul class="footer-links">
+                    <li><a href="sell.html">Sell Your Home</a></li>
                     <li><a href="reviews.html">Client Reviews</a></li>
                     <li><a href="properties.html">Closed Properties</a></li>
                     <li><a href="blog.html">Our Blog</a></li>
